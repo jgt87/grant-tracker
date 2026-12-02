@@ -26,5 +26,6 @@ Updated: 2026-12-02. Status values: `todo` / `done (code)` / `verified` / `unver
 | 20 | Release v0.1.5 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit; live site has the smooth opening, 2026-12-02 |
 | 21 | Milestones change column at the table text size | verified | font sizes measured in the browser on :5190 (all 14 px, no overflow), 2026-12-02 |
 | 22 | Release v0.1.6 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit; live site has the fix, 2026-12-02 |
+| 23 | Table text size fix moved into the shared kit; [table-text] design check | verified | all checks pass, design checks 20 of 20; trend 14 px in the table, 12 px in the figures, 2026-12-02 |
 
 Current blocker: none.

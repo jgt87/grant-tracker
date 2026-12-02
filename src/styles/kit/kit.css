@@ -416,6 +416,9 @@ html:has(> body.kit-page) { scrollbar-width: thin; scrollbar-color: var(--kit-sc
    --bad for what it means (up is not always good). The arrow is drawn; the text says the change. */
 .kit-trend { display: inline-flex; align-items: center; gap: 0.25em; font-size: var(--kit-text-xs); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--kit-text-muted); }
 .kit-trend::before { font-size: 0.8em; }
+/* In a table the trend has its cell's size: all plain text in a table's body cells has one size
+   (docs/19 §5; a 12px change column in a 14px table, finance tracker, 2 Dec 2026). */
+.kit-table .kit-trend { font-size: inherit; }
 .kit-trend--up::before { content: "\25B2"; }
 .kit-trend--down::before { content: "\25BC"; }
 .kit-trend--flat::before { content: "\2013"; }

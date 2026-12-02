@@ -417,6 +417,41 @@ const lintScan = (phone, coarse, ignore) => `(() => { ${visible}
 // a title over a subtitle is a stack and is left alone); the parts compared are one line high: text
 // (a mark, a button's word) fails, an icon, avatar or bare control is listed for a person, since a
 // list row may centre an avatar on purpose. Returns { fail, judge } like the lint.
+// table-text: all plain text in a table's body cells has one size; a boxed mark (its own edge or
+// fill: a tag, a badge) and a control may differ. The kit's trend mark kept its 12px in a 14px table,
+// and no check saw the change column (finance tracker, 2 Dec 2026; docs/19 §5). One finding per
+// table: the first odd run and how many there are. Returns { fail, judge } like the lint.
+const tableTextScan = (ignore) => `(() => { ${visible}
+  const ignore = ${JSON.stringify(ignore)}; const out = { fail: [], judge: [] };
+  const px = (v) => parseFloat(v) || 0;
+  const clear = (c) => !c || c === 'transparent' || /^rgba\\(.*,\\s*0(\\.0+)?\\)$|\\/\\s*0(\\.0+)?\\)$/.test(c);
+  const edged = (s) => !clear(s.backgroundColor) || ['Top', 'Right', 'Bottom', 'Left'].some((k) => px(s['border' + k + 'Width']) > 0 && !clear(s['border' + k + 'Color']));
+  const TABLE = 'table, [role=table], [role=grid]'; let n = 0;
+  for (const t of document.querySelectorAll(TABLE)) {
+    if (!seen(t) || t.closest('svg') || (ignore && t.closest(ignore))) continue;
+    const runs = [];
+    for (const c of t.querySelectorAll('td, [role=cell], [role=gridcell]')) {
+      if (c.closest(TABLE) !== t || !seen(c)) continue;
+      const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        const p = n.parentElement;
+        if (!n.nodeValue.trim() || !p || !seen(p) || p.closest('svg, button, [role=button], input, select, textarea, kbd')) continue;
+        let boxed = false;
+        for (let q = p; q && q !== c && !boxed; q = q.parentElement) boxed = edged(getComputedStyle(q));
+        if (!boxed) runs.push({ p, fs: px(getComputedStyle(p).fontSize), text: n.nodeValue.trim() });
+      }
+    }
+    const tally = {};
+    for (const r of runs) tally[r.fs] = (tally[r.fs] || 0) + 1;
+    const body = +Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0];
+    const odd = runs.filter((r) => Math.abs(r.fs - body) > 0.5);
+    const tag = (e) => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\\s+/)[0] : '');
+    if (odd.length && ++n > 6) continue;
+    if (odd.length) out.fail.push('[table-text] ' + tag(odd[0].p) + ' ' + odd[0].fs + 'px in a table whose body text is ' + body + 'px (' + odd.length + ' text run(s)): "' + odd[0].text.slice(0, 24) + '"');
+  }
+  if (n > 6) out.fail.push('[table-text] and ' + (n - 6) + ' more table(s)');
+  return JSON.stringify(out); })()`;
+
 const firstLineScan = (ignore) => `(() => { ${visible}
   const ignore = ${JSON.stringify(ignore)};
   const out = { fail: [], judge: [] }; const counts = {};
@@ -628,7 +663,7 @@ async function runStep(page, view, s) {
 }
 
 /** The layout lint of one view: desktop and touch, then the dark and the reduced-motion load. */
-const LINT_FAILS = ['tiny-text', 'touching-text', 'spill', 'sideways-scroll', 'input-zoom', 'field-edge', 'first-line'];
+const LINT_FAILS = ['tiny-text', 'touching-text', 'spill', 'sideways-scroll', 'input-zoom', 'field-edge', 'first-line', 'table-text'];
 
 /** Lint findings ("[rule] text") grouped by rule, without the rule prefix. */
 export function byRule(found) {
@@ -641,8 +676,10 @@ export function byRule(found) {
 async function lintAt(c, view, size, touch, seenJudge) {
   await open(c.page, c.cfg, view, size, touch);
   const found = await c.list(lintScan(size[0] < 600, touch, c.cfg.lintIgnore));
-  const rows = await c.list(firstLineScan(c.cfg.lintIgnore));
-  found.fail.push(...rows.fail); found.judge.push(...rows.judge);
+  for (const scan of [firstLineScan, tableTextScan]) {
+    const more = await c.list(scan(c.cfg.lintIgnore));
+    found.fail.push(...more.fail); found.judge.push(...more.judge);
+  }
   const where = touch ? ` (touch, ${size[0]}px)` : '';
   const rules = byRule(found.fail);
   for (const rule of LINT_FAILS) c.expect(!rules.has(rule), view, rule, (rules.get(rule) || []).join('; ') + where);
@@ -832,6 +869,9 @@ const selfPage = (ok) => {
   .facts > div { padding: 12px 0; margin: 0; }
   .facts dt, .facts dd { margin: 0; }
   .facts dd { margin-top: 4px; }
+  .grid { border-collapse: collapse; margin-top: 8px; }
+  .grid td { padding: 4px 8px; }
+  .tag { display: inline-block; padding: 0 8px; border: 1px solid #888; font-size: 11px; }
   ${v('p { text-wrap: pretty; }')}
   @keyframes show { to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
@@ -857,6 +897,7 @@ const selfPage = (ok) => {
   <p style="margin: 0; font-size: 12px; color: #595959">No open chats yet</p>
   <footer><p style="margin: 0; font-size: 12px">© 2026 Example</p></footer>
   <button class="btn" style="font-size: 16px"><span style="font-size: 14px">Chats</span> <span style="font-size: 12px">3</span></button>
+  <table class="grid"><tr><td>Grant</td><td>€ 20.000</td><td><span style="font-size: ${v(13, 11)}px">+2,6%</span></td></tr><tr><td>Year 1</td><td>€ 27.062</td><td><span class="tag">Vested</span></td></tr></table>
 </div>
 <p class="reveal">${'This paragraph is revealed by an animation and must stay readable without it. '.repeat(6)}</p>`);
 };
