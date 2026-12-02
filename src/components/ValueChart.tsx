@@ -47,7 +47,7 @@ export function ValueChart({ timeline: t, config, currency }: Props) {
       ? `Grant value per trading day from ${formatDate(first.date)} to ${formatDate(last.date)}; the milestones table lists the key values.`
       : "Grant value per trading day";
   return (
-    <div className="grant-chart" ref={host} style={{ "--grant-plot-height": `${PLOT_HEIGHT}px` } as CSSProperties}>
+    <div className="grant-chart" ref={host} style={{ "--grant-plot-height": `${PLOT_HEIGHT}px`, "--grant-chart-height": `${CHART_HEIGHT}px` } as CSSProperties}>
       <Chart kind="line" data={data} label={label} height={CHART_HEIGHT} />
       <GrantBands host={host} values={data.series[0]!.values} granted={t.grantedValue} plotHeight={PLOT_HEIGHT} />
       <QuarterLines xs={quarters} />

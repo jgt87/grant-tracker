@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { defaultsFor, isDefaultConfig, normalizeConfig, type GrantConfig } from "../lib/config";
 import { amountLabel, symbolHelp, type Instrument } from "../lib/instrument";
 import { Switch } from "../styles/kit/react/Switch";
+import { Expand } from "./Expand";
 import { DateField, SelectField, TextField } from "./fields";
 
 interface Props {
@@ -89,13 +90,13 @@ export function Settings({ config, instrument, onChange, today }: Props) {
         label="Add dividends paid during vesting to the value"
       />
       <PartialSettings config={config} set={set} partTime={typed("partTimePct", "Part-time percentage", "100 is full time. 80 gives 80 % of the full grant.")} />
-      {!isDefaultConfig(config) && (
+      <Expand open={!isDefaultConfig(config)}>
         <div className="kit-form__actions">
           <button type="button" className="kit-btn" onClick={() => onChange(defaultsFor(config))}>
             Reset to defaults
           </button>
         </div>
-      )}
+      </Expand>
     </div>
   );
 }
@@ -109,8 +110,8 @@ function PartialSettings({ config, set, partTime }: { config: GrantConfig; set: 
         onChange={(checked) => set({ partial: checked })}
         label="Partial grant: part time or leaving before the vest date"
       />
-      {/* design: the partial-grant fields show only while the switch is on, as the operator asked (D-025) */}
-      {config.partial && (
+      {/* design: the partial-grant fields show only while the switch is on (D-025), and open smoothly */}
+      <Expand open={config.partial}>
         <div className="kit-form">
           {partTime}
           <DateField
@@ -121,7 +122,7 @@ function PartialSettings({ config, set, partTime }: { config: GrantConfig; set: 
             onChange={(v) => set({ leaveDate: v })}
           />
         </div>
-      )}
+      </Expand>
     </>
   );
 }

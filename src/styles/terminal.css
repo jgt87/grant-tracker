@@ -23,6 +23,10 @@
    The kit ends its y-axis labels at x = 36 px; the Dutch amounts ("€ 80.000", 52 px) then start 16 px
    left of the chart box, on the panel border. The inset gives them that room plus an 8 px gap. */
 .grant-chart { position: relative; --grant-chart-inset: 24px; padding-left: var(--grant-chart-inset); }
+/* design: the box keeps the chart's height while the kit redraws it (it empties the chart first). Else a
+   change that redraws the chart, such as the dividends switch, made the page shorter than the window
+   for a moment and the browser scrolled to the top (2026-12-02). */
+.grant-chart { min-height: var(--grant-chart-height); }
 .grant-chart__quarters,
 .grant-chart__bands {
   position: absolute;
@@ -78,6 +82,30 @@
 .grant-switch:hover > span:not(.is-on) { color: var(--kit-text); }
 .grant-switch:focus-visible { outline: none; box-shadow: var(--kit-focus); }
 @media (prefers-reduced-motion: reduce) { .grant-switch::before { transition: none; } }
+
+/* A part that opens smoothly (Expand.tsx): its one grid row grows from 0fr to 1fr. Closed it is hidden
+   after the close has run, so it takes no space and no focus. The stack's gap moves into the part, so a
+   closed part leaves no gap. The inner box keeps 4 px round its content, so the focus ring of a field at
+   its edge is not cut off by the clipping. */
+.kit-stack > .grant-expand { margin-block-start: 0; }
+.grant-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows var(--kit-speed-slow) ease, visibility 0s linear var(--kit-speed-slow);
+}
+.grant-expand[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows var(--kit-speed-slow) ease, visibility 0s;
+}
+.grant-expand__inner {
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--kit-space-3) var(--kit-space-1) var(--kit-space-1);
+  margin: 0 calc(-1 * var(--kit-space-1)) calc(-1 * var(--kit-space-1));
+}
+@media (prefers-reduced-motion: reduce) { .grant-expand, .grant-expand[data-open="true"] { transition: none; } }
 
 /* design: the up and down arrows of a gain or loss are drawn larger than the kit's 0.8em, so they read
    at a glance; they still fit the 2 ch the milestones columns keep for them (TREND_MARK). */

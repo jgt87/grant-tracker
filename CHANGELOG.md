@@ -5,6 +5,12 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The partial-grant fields and the "Reset to defaults" button open and close smoothly, so the page grows without a jump.
+
+### Fixed
+- The dividends switch no longer scrolls the page to the top: the chart keeps its height while it redraws.
+
 ## [0.1.4] - 2026-12-02
 
 ### Added
