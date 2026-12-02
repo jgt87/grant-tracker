@@ -19,6 +19,7 @@ versions follow [SemVer](https://semver.org/).
 - The site deployed on Vercel shows prices: a Vercel function now forwards the daily price download.
 
 ### Added
+- An "Export CSV" button on the chart saves the value per trading day as a CSV file for a Dutch spreadsheet.
 - From 1 Jan 2027 the page opens on the real grant. A browser with saved test settings moves to the real grant once, on its first visit from that day; a test grant picked after that stays.
 - A "Reset to defaults" button in the grant settings; it shows once a setting differs from the defaults of the test or the real grant.
 - A browser tab icon: the chart in small, a white line from a red loss band to a blue gain band.

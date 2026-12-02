@@ -3,6 +3,7 @@ import { usePrices } from "../hooks/usePrices";
 import { fixedPriceFor, loadConfig, moveToRealGrantOnce, persistTestDate, saveConfig, type GrantConfig } from "../lib/config";
 import { localToday } from "../lib/dates";
 import { buildTimeline, priceWindow } from "../lib/grant";
+import { ExportButton } from "./ExportButton";
 import { Header } from "./Header";
 import { Milestones } from "./Milestones";
 import { PriceNotice, PriceSource } from "./PriceSource";
@@ -37,7 +38,7 @@ export function App() {
       <main id="main" className="kit-container kit-stack">
         <PriceNotice error={error} series={series} />
         <Summary timeline={timeline} config={config} loading={loading && !series} />
-        <Panel id="chart" title="Value of the grant">
+        <Panel id="chart" title="Value of the grant" action={<ExportButton timeline={timeline} config={config} />}>
           <ValueChart timeline={timeline} config={config} />
         </Panel>
         <Panel id="milestones" title="Milestones">
@@ -52,13 +53,14 @@ export function App() {
   );
 }
 
-function Panel({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Panel({ id, title, action, children }: { id: string; title: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section className="kit-panel" aria-labelledby={`${id}-title`}>
       <div className="kit-panel__head">
         <h2 id={`${id}-title`} className="kit-panel__title">
           {title}
         </h2>
+        {action}
       </div>
       {children}
     </section>

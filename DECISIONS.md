@@ -163,3 +163,10 @@ An entry looks like this (indented here, so it is not read as one):
 - Intent: Once the real grant exists, the page opens on it without a click.
 - Decision: A browser with no saved settings starts on the test grant before `realGrantDate` (1 Jan 2027) and on the real grant from that day on (`startConfig` in `config.ts`, used by `loadConfig` with the local date). Once per browser, on the first load on or after that date, saved test settings also move to the real grant (`moveToRealGrantOnce`): the other settings stay, the test date is kept for the toggle, and the day is stored under `grant-tracker:real-grant-day-done`. A test grant picked after that stays. Saved settings that fail to decode are left as they are.
 - Revisit when: the operator wants the move again, for a later grant.
+
+## D-019 CSV export of the value per trading day — active
+- Date: 2026-12-02
+- By: operator (the feature); agent (the format)
+- Intent: Take the daily figures into a spreadsheet.
+- Decision: "Export CSV" in the head of the chart panel saves one row per trading day, the same days as the chart (up to the view date): date, close, shares, value, dividends since the grant, total, and the change against the granted value in euros and per cent. The file is for a Dutch spreadsheet (D-013): ";" between values, a decimal comma, no thousands separator, ISO dates, UTF-8 with a byte order mark. Built by `csvExport.ts`; written by the kit's `toCsv` and `download` (`kit-data.js`, loaded on the first click). Nothing is uploaded. Hidden while the grant has no closes.
+- Revisit when: the operator wants a comma-separated file or other columns.

@@ -19,6 +19,7 @@ Open http://127.0.0.1:5190. For the built app: `npm run build`, then `npm run pr
 - Milestones table: grant, each anniversary, vest, highest, lowest and latest value.
 - Optional dividends paid during vesting, added to the value.
 - "View as of" a past date: the tracker as it looked on that day, with later prices left out.
+- "Export CSV" on the chart: the value per trading day as a file for a Dutch spreadsheet (";" between values, decimal comma).
 - "Reset to defaults" in the settings, shown once a setting differs from the defaults of the grant in use.
 - Test mode on a past grant (1 Jan 2023, vested 1 Jan 2026) until 1 Jan 2027; from that day the page opens
   on the real grant, once also in a browser with saved test settings. The toggle at the top right switches between the
