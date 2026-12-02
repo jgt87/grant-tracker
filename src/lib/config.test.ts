@@ -132,6 +132,18 @@ describe("loadConfig / saveConfig", () => {
   });
 
   it("ignores broken JSON", () => {
-    expect(loadConfig({ getItem: () => "{nope" })).toEqual(DEFAULT_CONFIG);
+    expect(loadConfig({ getItem: () => "{nope" }, "2026-12-02")).toEqual(DEFAULT_CONFIG);
+  });
+
+  it("starts on the test grant before the real grant date and on the real grant from that day", () => {
+    const none = { getItem: () => null };
+    expect(loadConfig(none, "2026-12-31").grantDate).toBe("2023-01-01");
+    expect(loadConfig(none, REAL_GRANT_DATE)).toEqual(realGrantConfig(DEFAULT_CONFIG));
+    expect(loadConfig(none, "2028-05-01").grantDate).toBe(REAL_GRANT_DATE);
+  });
+
+  it("keeps saved settings after the real grant date, so a chosen test grant stays", () => {
+    const saved = JSON.stringify({ codec: 2, ...DEFAULT_CONFIG, grantDate: "2024-07-15" });
+    expect(loadConfig({ getItem: () => saved }, "2027-03-01").grantDate).toBe("2024-07-15");
   });
 });

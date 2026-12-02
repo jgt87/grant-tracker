@@ -19,6 +19,7 @@ versions follow [SemVer](https://semver.org/).
 - The site deployed on Vercel shows prices: a Vercel function now forwards the daily price download.
 
 ### Added
+- From 1 Jan 2027 the page opens on the real grant; before that, and wherever settings were changed, it keeps the grant in use.
 - A "Reset to defaults" button in the grant settings; it shows once a setting differs from the defaults of the test or the real grant.
 - A browser tab icon: the chart in small, a white line from a red loss band to a blue gain band.
 - A fixed price for the real grant (`realGrantPrice` in `src/data/default-grant.json`), used instead of the price rule once set.

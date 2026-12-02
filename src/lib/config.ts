@@ -1,5 +1,5 @@
 import defaults from "../data/default-grant.json";
-import { isIsoDate } from "./dates";
+import { isIsoDate, localToday } from "./dates";
 
 export type ReferencePrice = "close-before" | "close-on-or-after" | "average-before";
 export type Rounding = "floor" | "fractional";
@@ -110,13 +110,21 @@ export function upgradeConfig(raw: unknown): unknown {
   return r;
 }
 
-export function loadConfig(storage: Pick<Storage, "getItem"> | null = safeStorage()): GrantConfig {
+/**
+ * The settings a browser with none saved starts on (D-018): the test grant until the real grant
+ * date, the real grant from that day on. Saved settings always win, so a choice made stays.
+ */
+export function startConfig(today: string): GrantConfig {
+  return today >= REAL_GRANT_DATE ? realGrantConfig(DEFAULT_CONFIG) : DEFAULT_CONFIG;
+}
+
+export function loadConfig(storage: Pick<Storage, "getItem"> | null = safeStorage(), today: string = localToday()): GrantConfig {
   const text = storage?.getItem(STORAGE_KEY);
-  if (!text) return DEFAULT_CONFIG;
+  if (!text) return startConfig(today);
   try {
     return normalizeConfig(upgradeConfig(JSON.parse(text)), DEFAULT_CONFIG);
   } catch {
-    return DEFAULT_CONFIG;
+    return startConfig(today);
   }
 }
 

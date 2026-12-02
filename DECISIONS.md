@@ -156,3 +156,10 @@ An entry looks like this (indented here, so it is not read as one):
 - Intent: One click takes the settings back to the defaults, without a button in the way while nothing is changed.
 - Decision: "Reset to defaults" at the end of the grant settings, shown only while a setting differs from the defaults of the grant in use (`isDefaultConfig` in `config.ts`). For the test grant the defaults are `default-grant.json` (grant date 1 Jan 2023); for the real grant they are the same with the real grant date (`defaultsFor`). A changed test grant date counts as a change, so a reset of the test grant goes back to 1 Jan 2023 and that date becomes the stored test date (D-016).
 - Revisit when: the operator wants a confirmation step, or a reset of one field.
+
+## D-018 Real grant selected by default from the real grant date — active
+- Date: 2026-12-02
+- By: operator
+- Intent: Once the real grant exists, the page opens on it without a click.
+- Decision: A browser with no saved settings starts on the test grant before `realGrantDate` (1 Jan 2027) and on the real grant from that day on (`startConfig` in `config.ts`, used by `loadConfig` with the local date). Saved settings always win: settings are saved after the first change, so a browser where the settings were changed keeps its grant until the toggle is used.
+- Revisit when: the operator wants every browser moved to the real grant once, saved settings included.

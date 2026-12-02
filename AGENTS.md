@@ -10,7 +10,7 @@ Grant Tracker: a local web page that tracks the value of one virtual share grant
 of ASML.AS shares, vests 3 years after the grant date) that cannot go into a normal portfolio. It
 runs on this computer only (`npm run dev` / `npm run preview`), reads daily closes and dividends
 from the Yahoo chart API through the Vite proxy, and keeps settings and prices in localStorage.
-It starts in test mode on a past grant (1 Jan 2023); the real grant is 1 Jan 2027 (the toggle at the top
+It starts in test mode on a past grant (1 Jan 2023) until 1 Jan 2027, and on the real grant from then (D-018); the real grant is 1 Jan 2027 (the toggle at the top
 right, or `grantDate` in `src/data/default-grant.json`).
 
 ## Commands
