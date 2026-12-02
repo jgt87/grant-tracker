@@ -17,5 +17,7 @@ Updated: 2026-12-02. Status values: `todo` / `done (code)` / `verified` / `unver
 | 11 | Release v0.1.1 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit, 2026-12-02 |
 | 12 | Texts and amounts follow the share symbol (D-022) | verified | unit tests; browser check with ASML.AS and AAPL on :5190, 2026-12-02 |
 | 13 | Release v0.1.2 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit, 2026-12-02 |
+| 14 | Grant given as a value or a share count (D-023) | verified | `grant.test.ts`; browser check with 25 shares on :5190, 2026-12-02 |
+| 15 | Release v0.1.3 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit; live site has the setting, 2026-12-02 |
 
 Current blocker: none.
