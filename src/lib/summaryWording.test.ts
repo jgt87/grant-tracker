@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import fixture from "../test-data/asml-chart.json";
+import { DEFAULT_CONFIG } from "./config";
+import { buildTimeline } from "./grant";
+import { parseChart } from "./prices";
+import { summaryWording } from "./summaryWording";
+
+const series = parseChart(fixture, "2022-10-01", "2026-12-01T00:00:00Z");
+const base = { ...DEFAULT_CONFIG, grantDate: "2023-01-01", vestYears: 3, asOf: "" };
+
+describe("summaryWording", () => {
+  it("counts down to a pending grant", () => {
+    const w = summaryWording(buildTimeline({ ...base, grantDate: "2027-01-01" }, series, "2026-12-02"));
+    expect(w.phaseLabel).toBe("Grant starts");
+    expect(w.phaseMeta).toBe("in 30 days; vests 1 Jan 2030");
+    expect(w.valueLabel).toMatch(/Estimated/);
+  });
+  it("shows progress while vesting", () => {
+    const w = summaryWording(buildTimeline({ ...base, asOf: "2024-07-01" }, series, "2026-12-02"));
+    expect(w.phaseLabel).toBe("Vests");
+    expect(w.phaseMeta).toMatch(/^50% of the period passed, 549 days to go$/);
+    expect(w.gainWord).toMatch(/gain|loss/);
+  });
+  it("says vested after the vest date", () => {
+    const w = summaryWording(buildTimeline(base, series, "2026-12-02"));
+    expect(w.phaseLabel).toBe("Vested");
+    expect(w.gainWord).toBe("(gain)");
+  });
+});

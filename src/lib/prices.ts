@@ -1,0 +1,123 @@
+import { toUnixSeconds } from "./dates";
+
+export interface PricePoint {
+  /** Trading day in the exchange's time zone. */
+  date: string;
+  /** Closing price in the series currency. */
+  close: number;
+}
+
+export interface Dividend {
+  /** Ex-dividend date. */
+  date: string;
+  /** Cash amount per share. */
+  amount: number;
+}
+
+export interface PriceSeries {
+  symbol: string;
+  currency: string;
+  prices: PricePoint[];
+  dividends: Dividend[];
+  /** First date the request asked for, so a cache knows what it covers. */
+  from: string;
+  /** ISO timestamp of the download. */
+  fetchedAt: string;
+}
+
+/** Path to the price source. The dev and preview servers forward /yahoo to the chart API. */
+export function chartUrl(symbol: string, from: string, to: string): string {
+  const params = new URLSearchParams({
+    period1: String(toUnixSeconds(from)),
+    period2: String(toUnixSeconds(to)),
+    interval: "1d",
+    events: "div",
+  });
+  return `/yahoo/v8/finance/chart/${encodeURIComponent(symbol)}?${params.toString()}`;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Exchange-local date of a Unix timestamp, from the offset the source reports. */
+function exchangeDate(seconds: number, gmtOffset: number): string {
+  return new Date((seconds + gmtOffset) * 1000).toISOString().slice(0, 10);
+}
+
+/**
+ * Reads a chart API answer. Keeps one close per trading day (the last one, as the source
+ * repeats the running day), drops empty closes, and sorts by date.
+ */
+export function parseChart(json: unknown, from: string, fetchedAt: string): PriceSeries {
+  const result = chartResult(json);
+  const meta = result.meta as Record<string, unknown>;
+  const gmtOffset = typeof meta.gmtoffset === "number" ? meta.gmtoffset : 0;
+  return {
+    symbol: typeof meta.symbol === "string" ? meta.symbol : "",
+    currency: typeof meta.currency === "string" ? meta.currency : "",
+    prices: readCloses(result, gmtOffset),
+    dividends: readDividends(result, gmtOffset),
+    from,
+    fetchedAt,
+  };
+}
+
+/** The first result of an answer, or an error that says what is wrong with it. */
+function chartResult(json: unknown): Record<string, unknown> {
+  const chart = isRecord(json) && isRecord(json.chart) ? json.chart : null;
+  if (!chart) throw new Error("Price data has an unknown format.");
+  if (isRecord(chart.error)) {
+    const description = typeof chart.error.description === "string" ? chart.error.description : "unknown error";
+    throw new Error(`The price source refused the request: ${description}`);
+  }
+  const result = Array.isArray(chart.result) && isRecord(chart.result[0]) ? chart.result[0] : null;
+  if (!result || !isRecord(result.meta)) throw new Error("Price data has no result.");
+  return result;
+}
+
+const isClose = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
+
+function readCloses(result: Record<string, unknown>, gmtOffset: number): PricePoint[] {
+  const timestamps = Array.isArray(result.timestamp) ? result.timestamp : [];
+  const indicators = isRecord(result.indicators) ? result.indicators : {};
+  const quote = Array.isArray(indicators.quote) && isRecord(indicators.quote[0]) ? indicators.quote[0] : {};
+  const closes = Array.isArray(quote.close) ? quote.close : [];
+  const byDate = new Map<string, number>();
+  timestamps.forEach((ts, i) => {
+    const close: unknown = closes[i];
+    if (typeof ts === "number" && isClose(close)) byDate.set(exchangeDate(ts, gmtOffset), close);
+  });
+  return [...byDate.entries()].map(([date, close]) => ({ date, close })).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function readDividends(result: Record<string, unknown>, gmtOffset: number): Dividend[] {
+  const events = isRecord(result.events) ? result.events : {};
+  const raw = isRecord(events.dividends) ? Object.values(events.dividends) : [];
+  return raw
+    .filter(isRecord)
+    .filter((d) => typeof d.date === "number" && isClose(d.amount))
+    .map((d) => ({ date: exchangeDate(d.date as number, gmtOffset), amount: d.amount as number }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export async function fetchPrices(
+  symbol: string,
+  from: string,
+  to: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<PriceSeries> {
+  const response = await fetchImpl(chartUrl(symbol, from, to));
+  if (!response.ok) throw new Error(`The price source answered with HTTP ${response.status}.`);
+  return parseChart(await response.json(), from, new Date().toISOString());
+}
+
+/** Last price on or before `date`, or null. Prices must be sorted. */
+export function priceOnOrBefore(prices: readonly PricePoint[], date: string): PricePoint | null {
+  let found: PricePoint | null = null;
+  for (const p of prices) {
+    if (p.date > date) break;
+    found = p;
+  }
+  return found;
+}

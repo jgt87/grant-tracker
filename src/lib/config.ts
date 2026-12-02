@@ -1,0 +1,104 @@
+import defaults from "../data/default-grant.json";
+import { isIsoDate } from "./dates";
+
+export type ReferencePrice = "close-before" | "close-on-or-after" | "average-before";
+export type Rounding = "floor" | "fractional";
+
+export interface GrantConfig {
+  /** Ticker at the price source, e.g. ASML.AS (Euronext Amsterdam, EUR). */
+  symbol: string;
+  /** Grant value in euros, converted to a share count at the reference price. */
+  amountEur: number;
+  /** Grant date, YYYY-MM-DD. */
+  grantDate: string;
+  /** Years from grant date to vest date. */
+  vestYears: number;
+  /** How the share count's price is chosen. */
+  referencePrice: ReferencePrice;
+  /** Trading days in the average, for "average-before". */
+  averageDays: number;
+  /** Whole shares (rounded down) or fractional shares. */
+  rounding: Rounding;
+  /** Add dividends paid per share during vesting to the value. */
+  includeDividends: boolean;
+  /** View the tracker as on this date (YYYY-MM-DD); empty means today. */
+  asOf: string;
+}
+
+const REFERENCE_PRICES: readonly ReferencePrice[] = ["close-before", "close-on-or-after", "average-before"];
+const ROUNDINGS: readonly Rounding[] = ["floor", "fractional"];
+
+const STORAGE_KEY = "grant-tracker:config";
+
+function pick<T>(value: unknown, ok: (v: unknown) => v is T, fallback: T): T {
+  return ok(value) ? value : fallback;
+}
+
+const isPositive = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
+const isWholeIn = (min: number, max: number) => (v: unknown): v is number =>
+  typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
+const isSymbol = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9.\-^=]{1,20}$/.test(v);
+const isOneOf = <T extends string>(list: readonly T[]) => (v: unknown): v is T =>
+  typeof v === "string" && (list as readonly string[]).includes(v);
+const isBool = (v: unknown): v is boolean => typeof v === "boolean";
+const isOptionalDate = (v: unknown): v is string => v === "" || isIsoDate(v);
+
+/** Fills every missing or invalid field from `base` (or the built-in fallbacks). */
+export function normalizeConfig(raw: unknown, base: GrantConfig | null): GrantConfig {
+  const r = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+  const b: GrantConfig = base ?? {
+    symbol: "ASML.AS",
+    amountEur: 20000,
+    grantDate: "2027-01-01",
+    vestYears: 3,
+    referencePrice: "close-before",
+    averageDays: 20,
+    rounding: "floor",
+    includeDividends: false,
+    asOf: "",
+  };
+  return {
+    symbol: pick(r.symbol, isSymbol, b.symbol).toUpperCase(),
+    amountEur: pick(r.amountEur, isPositive, b.amountEur),
+    grantDate: pick(r.grantDate, isIsoDate, b.grantDate),
+    vestYears: pick(r.vestYears, isWholeIn(1, 10), b.vestYears),
+    referencePrice: pick(r.referencePrice, isOneOf(REFERENCE_PRICES), b.referencePrice),
+    averageDays: pick(r.averageDays, isWholeIn(1, 250), b.averageDays),
+    rounding: pick(r.rounding, isOneOf(ROUNDINGS), b.rounding),
+    includeDividends: pick(r.includeDividends, isBool, b.includeDividends),
+    asOf: pick(r.asOf, isOptionalDate, b.asOf),
+  };
+}
+
+/** Built-in values from src/data/default-grant.json. */
+export const DEFAULT_CONFIG: GrantConfig = normalizeConfig(defaults, null);
+
+/** The date of the real grant; any other grant date is a test on past prices. */
+export const REAL_GRANT_DATE: string = isIsoDate(defaults.realGrantDate) ? defaults.realGrantDate : "2027-01-01";
+
+/** The settings for the real grant: the test settings with the real grant date and no view date. */
+export function realGrantConfig(config: GrantConfig): GrantConfig {
+  return { ...config, grantDate: REAL_GRANT_DATE, asOf: "" };
+}
+
+export function loadConfig(storage: Pick<Storage, "getItem"> | null = safeStorage()): GrantConfig {
+  const text = storage?.getItem(STORAGE_KEY);
+  if (!text) return DEFAULT_CONFIG;
+  try {
+    return normalizeConfig(JSON.parse(text), DEFAULT_CONFIG);
+  } catch {
+    return DEFAULT_CONFIG;
+  }
+}
+
+export function saveConfig(config: GrantConfig, storage: Pick<Storage, "setItem"> | null = safeStorage()): void {
+  storage?.setItem(STORAGE_KEY, JSON.stringify(config));
+}
+
+export function safeStorage(): Storage | null {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
+}

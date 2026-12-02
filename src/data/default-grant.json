@@ -1,0 +1,13 @@
+{
+  "_help": "Starting values for a new browser. Settings saved in the app win over these. Test mode uses a past grant date; set grantDate to 2027-01-01 for the real grant.",
+  "realGrantDate": "2027-01-01",
+  "symbol": "ASML.AS",
+  "amountEur": 20000,
+  "grantDate": "2023-01-01",
+  "vestYears": 3,
+  "referencePrice": "close-before",
+  "averageDays": 20,
+  "rounding": "floor",
+  "includeDividends": false,
+  "asOf": ""
+}

@@ -1,0 +1,61 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { usePrices } from "../hooks/usePrices";
+import { loadConfig, saveConfig, type GrantConfig } from "../lib/config";
+import { localToday } from "../lib/dates";
+import { buildTimeline, priceWindow } from "../lib/grant";
+import { Header } from "./Header";
+import { Milestones } from "./Milestones";
+import { PriceNotice, PriceSource } from "./PriceSource";
+import { Settings } from "./Settings";
+import { Summary } from "./Summary";
+import { ValueChart } from "./ValueChart";
+
+export function App() {
+  const [config, setConfig] = useState<GrantConfig>(() => loadConfig());
+  const today = localToday();
+  // Saved only after a change: a stored value that failed to decode stays as it is (shared code rules, Persistence).
+  const loaded = useRef(config);
+  useEffect(() => {
+    if (config !== loaded.current) saveConfig(config);
+  }, [config]);
+
+  const range = priceWindow(config, today);
+  const { series, loading, error, refresh } = usePrices(config.symbol, range.from, range.to);
+  const timeline = useMemo(() => buildTimeline(config, series, today), [config, series, today]);
+
+  return (
+    <>
+      <a className="kit-skip" href="#main">
+        Skip to content
+      </a>
+      <Header config={config} vestDate={timeline.vestDate} loading={loading} onRefresh={refresh} />
+      <main id="main" className="kit-container kit-stack">
+        <PriceNotice error={error} series={series} />
+        <Summary timeline={timeline} config={config} loading={loading && !series} />
+        <Panel id="chart" title="Value of the grant">
+          <ValueChart timeline={timeline} config={config} />
+        </Panel>
+        <Panel id="milestones" title="Milestones">
+          <Milestones timeline={timeline} config={config} />
+        </Panel>
+        <Panel id="settings" title="Grant settings">
+          <Settings config={config} onChange={setConfig} today={today} />
+        </Panel>
+        <PriceSource series={series} />
+      </main>
+    </>
+  );
+}
+
+function Panel({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section className="kit-panel" aria-labelledby={`${id}-title`}>
+      <div className="kit-panel__head">
+        <h2 id={`${id}-title`} className="kit-panel__title">
+          {title}
+        </h2>
+      </div>
+      {children}
+    </section>
+  );
+}

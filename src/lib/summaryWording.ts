@@ -1,0 +1,47 @@
+import { daysBetween } from "./dates";
+import { formatCount, formatDate } from "./format";
+import type { Timeline } from "./grant";
+
+export interface SummaryWording {
+  valueLabel: string;
+  gainWord: string;
+  /** The direction for the kit's trend mark. */
+  trend: "up" | "down" | "flat";
+  phaseLabel: string;
+  phaseValue: string;
+  phaseMeta: string;
+}
+
+/** The words on the summary figures for each phase; the meaning never rests on colour. */
+export function summaryWording(t: Timeline): SummaryWording {
+  const gain = t.gainEur ?? 0;
+  const trend = gain > 0 ? "up" : gain < 0 ? "down" : "flat";
+  const gainWord = trend === "up" ? "(gain)" : trend === "down" ? "(loss)" : "";
+  const common = { gainWord, trend } as const;
+  switch (t.phase) {
+    case "pending":
+      return {
+        ...common,
+        valueLabel: "Estimated value at today's price",
+        phaseLabel: "Grant starts",
+        phaseValue: formatDate(t.grantDate),
+        phaseMeta: `in ${formatCount(Math.max(0, daysBetween(t.asOf, t.grantDate)), "day")}; vests ${formatDate(t.vestDate)}`,
+      };
+    case "vesting":
+      return {
+        ...common,
+        valueLabel: "Value now",
+        phaseLabel: "Vests",
+        phaseValue: formatDate(t.vestDate),
+        phaseMeta: `${Math.round(t.progress * 100)}% of the period passed, ${formatCount(t.daysToVest, "day")} to go`,
+      };
+    case "vested":
+      return {
+        ...common,
+        valueLabel: "Value now",
+        phaseLabel: "Vested",
+        phaseValue: formatDate(t.vestDate),
+        phaseMeta: "The shares are real shares now",
+      };
+  }
+}

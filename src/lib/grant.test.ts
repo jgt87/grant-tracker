@@ -1,0 +1,154 @@
+import { describe, expect, it } from "vitest";
+import fixture from "../test-data/asml-chart.json";
+import { DEFAULT_CONFIG, type GrantConfig } from "./config";
+import { buildTimeline, lookbackDays, referencePrice, shareCount, vestDate } from "./grant";
+import { parseChart, type PriceSeries } from "./prices";
+
+// Real ASML.AS daily closes, 2022-10-03 .. 2026-11-30 (scripts/fetch-fixture.mjs).
+const series: PriceSeries = parseChart(fixture, "2022-10-01", "2026-12-01T00:00:00Z");
+
+const config = (over: Partial<GrantConfig> = {}): GrantConfig => ({
+  ...DEFAULT_CONFIG,
+  symbol: "ASML.AS",
+  amountEur: 20000,
+  grantDate: "2023-01-01",
+  vestYears: 3,
+  referencePrice: "close-before",
+  averageDays: 20,
+  rounding: "floor",
+  includeDividends: false,
+  asOf: "",
+  ...over,
+});
+
+describe("shareCount", () => {
+  it("rounds down to whole shares", () => {
+    expect(shareCount(20000, 503.8, "floor")).toBe(39);
+  });
+  it("keeps an exact division whole despite floating point", () => {
+    expect(shareCount(20000, 500, "floor")).toBe(40);
+    expect(shareCount(0.3, 0.1, "floor")).toBe(3);
+  });
+  it("keeps fractions when asked", () => {
+    expect(shareCount(20000, 503.8, "fractional")).toBeCloseTo(39.6983, 4);
+  });
+  it("gives 0 for a missing price", () => {
+    expect(shareCount(20000, 0, "floor")).toBe(0);
+  });
+});
+
+describe("referencePrice on real 2022/2023 closes", () => {
+  it("close-before takes the last close of 2022", () => {
+    const r = referencePrice(config(), series.prices, "2026-11-30");
+    expect(r).toEqual({ price: 503.8, fromDate: "2022-12-30", toDate: "2022-12-30", estimate: false });
+  });
+  it("close-on-or-after takes the first close of 2023", () => {
+    const r = referencePrice(config({ referencePrice: "close-on-or-after" }), series.prices, "2026-11-30");
+    expect(r?.price).toBe(516.9);
+    expect(r?.fromDate).toBe("2023-01-02");
+  });
+  it("average-before averages the last N closes before the grant date", () => {
+    const r = referencePrice(config({ referencePrice: "average-before", averageDays: 2 }), series.prices, "2026-11-30");
+    expect(r?.price).toBeCloseTo((516.7 + 503.8) / 2, 6);
+    expect(r?.fromDate).toBe("2022-12-29");
+    expect(r?.toDate).toBe("2022-12-30");
+    expect(r?.estimate).toBe(false);
+  });
+  it("is an estimate when viewed before the grant date", () => {
+    const r = referencePrice(config(), series.prices, "2022-12-15");
+    expect(r?.estimate).toBe(true);
+    expect(r!.toDate <= "2022-12-15").toBe(true);
+  });
+  it("falls back to the latest close when the rule's close does not exist yet", () => {
+    const r = referencePrice(config({ referencePrice: "close-on-or-after" }), series.prices, "2023-01-01");
+    expect(r).toEqual({ price: 503.8, fromDate: "2022-12-30", toDate: "2022-12-30", estimate: true });
+  });
+  it("needs enough history for the lookback", () => {
+    expect(lookbackDays({ averageDays: 20 })).toBeGreaterThanOrEqual(30);
+  });
+});
+
+describe("buildTimeline on real history (grant 2023-01-01, vest 2026-01-01)", () => {
+  it("is vested after three years, valued at the last close before the vest date", () => {
+    const t = buildTimeline(config({ asOf: "2026-01-01" }), series, "2026-12-02");
+    expect(t.phase).toBe("vested");
+    expect(t.vestDate).toBe("2026-01-01");
+    expect(t.shares).toBe(39);
+    const vest = t.milestones.find((m) => m.label === "Vest");
+    expect(vest?.point?.date).toBe("2025-12-31");
+    expect(vest?.point?.value).toBeCloseTo(39 * 921.4, 6);
+    expect(t.progress).toBe(1);
+    expect(t.daysToVest).toBe(0);
+  });
+
+  it("starts on the first trading day on or after the grant date", () => {
+    const t = buildTimeline(config(), series, "2026-12-02");
+    expect(t.points[0]?.date).toBe("2023-01-02");
+    expect(t.points[0]?.value).toBeCloseTo(39 * 516.9, 6);
+    expect(t.latest?.date).toBe("2026-11-30");
+    expect(t.total).toBeCloseTo(39 * 1222, 6);
+    expect(t.grantedValue).toBeCloseTo(39 * 503.8, 6);
+    expect(t.gainEur).toBeCloseTo(39 * 1222 - 39 * 503.8, 6);
+    expect(t.gainPct).toBeCloseTo(1222 / 503.8 - 1, 9);
+  });
+
+  it("measures gain from the granted shares, not the part of the amount that buys no share", () => {
+    const t = buildTimeline(config({ grantDate: "2027-01-01" }), series, "2026-12-02");
+    // 20000 / 1222 = 16.37: 16 shares, so 16 × 1222 is granted and the change is 0, not a loss.
+    expect(t.grantedValue).toBeCloseTo(16 * 1222, 6);
+    expect(t.gainEur).toBeCloseTo(0, 6);
+  });
+
+  it("shows the vesting phase on a date in the middle", () => {
+    const t = buildTimeline(config({ asOf: "2024-07-01" }), series, "2026-12-02");
+    expect(t.phase).toBe("vesting");
+    expect(t.latest && t.latest.date <= "2024-07-01").toBe(true);
+    expect(t.progress).toBeGreaterThan(0.49);
+    expect(t.progress).toBeLessThan(0.51);
+    expect(t.milestones.map((m) => m.point !== null)).toEqual([true, true, false, false]);
+  });
+
+  it("counts dividends paid during vesting only", () => {
+    const t = buildTimeline(config({ includeDividends: true }), series, "2026-12-02");
+    // 12 ex-dates from 2023-02-06 to 2025-10-28 sum to 18.76 per share.
+    expect(t.latest?.dividends).toBeCloseTo(39 * 18.76, 6);
+    expect(t.total).toBeCloseTo(39 * 1222 + 39 * 18.76, 6);
+    const without = buildTimeline(config(), series, "2026-12-02");
+    expect(without.latest?.dividends).toBeCloseTo(39 * 18.76, 6);
+    expect(without.total).toBeCloseTo(39 * 1222, 6);
+  });
+
+  it("finds the high and the low of the period", () => {
+    const t = buildTimeline(config({ asOf: "2026-01-01" }), series, "2026-12-02");
+    const values = t.points.map((p) => p.value);
+    expect(t.high?.value).toBe(Math.max(...values));
+    expect(t.low?.value).toBe(Math.min(...values));
+  });
+
+  it("shows a pending grant as an estimate at the latest close", () => {
+    // The real grant: 2027-01-01, viewed on 2026-12-02 with closes up to 2026-11-30.
+    const t = buildTimeline(config({ grantDate: "2027-01-01" }), series, "2026-12-02");
+    expect(t.phase).toBe("pending");
+    expect(t.vestDate).toBe("2030-01-01");
+    expect(t.points).toEqual([]);
+    expect(t.reference).toMatchObject({ price: 1222, estimate: true });
+    expect(t.shares).toBe(16);
+    expect(t.latest?.value).toBeCloseTo(16 * 1222, 6);
+    expect(t.progress).toBe(0);
+  });
+
+  it("handles no price data", () => {
+    const t = buildTimeline(config(), null, "2026-12-02");
+    expect(t.reference).toBeNull();
+    expect(t.shares).toBe(0);
+    expect(t.latest).toBeNull();
+    expect(t.total).toBeNull();
+  });
+});
+
+describe("vestDate", () => {
+  it("adds the vesting years", () => {
+    expect(vestDate({ grantDate: "2027-01-01", vestYears: 3 })).toBe("2030-01-01");
+    expect(vestDate({ grantDate: "2024-02-29", vestYears: 1 })).toBe("2025-02-28");
+  });
+});

@@ -1,0 +1,52 @@
+# Grant Tracker
+
+Tracks the value of a virtual share grant (default €20,000 of ASML shares that vest after 3 years)
+that cannot go into a normal portfolio.
+
+## Quick start
+```bash
+npm install
+npm run dev
+```
+Open http://127.0.0.1:5190. For the built app: `npm run build`, then `npm run preview` (http://127.0.0.1:5191).
+
+## Features
+- Converts the grant amount to shares at a reference price: last close before the grant date,
+  first close on or after it, or the average of N closes before it. Whole or fractional shares.
+- Value now, change since the grant, shares, and vesting progress with the days left.
+- Daily value chart with the granted value as a reference line; while vesting, the axis runs to
+  the vest date.
+- Milestones table: grant, each anniversary, vest, highest, lowest and latest value.
+- Optional dividends paid during vesting, added to the value.
+- "View as of" a past date: the tracker as it looked on that day, with later prices left out.
+- Test mode on a past grant (1 Jan 2023, vested 1 Jan 2026). "Use the real grant" switches to
+  1 Jan 2027; before that date the figures are an estimate at the latest price.
+- Light and dark theme.
+
+## Configuration
+Starting values are in `src/data/default-grant.json` (`realGrantDate`, `grantDate`, `amountEur`,
+`vestYears`, `referencePrice`, `averageDays`, `rounding`, `includeDividends`, `asOf`, `symbol`).
+Changes made on the page are saved in the browser and win over the file. No `.env` keys are used.
+
+## Privacy
+Settings and prices stay in this browser's localStorage. The only request that leaves this
+computer is the daily price download for the share symbol, through the local dev or preview server
+to Yahoo Finance. The page needs that server: a static host has no price proxy.
+
+## Project layout
+```
+src/components   screen parts, in the shared UI kit's markup
+src/lib          grant maths, price parsing, settings + co-located *.test.ts
+src/hooks        price download and cache
+src/data         default settings
+src/styles/kit   copy of the shared UI kit (styles, charts, React parts)
+src/test-data    real ASML daily closes for the tests
+scripts/         smoke, fixture download, kit icons, tooling
+```
+
+## Tests
+`npm test` runs Vitest over `src/**/*.test.ts` and the shared rule checks. The grant tests run on
+real ASML closes from October 2022 to November 2026 (`src/test-data/asml-chart.json`).
+
+## Release
+See `AGENTS.md` → Releasing.

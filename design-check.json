@@ -1,0 +1,31 @@
+{
+  "_help": "Read by tools/design/*.mjs (npm run check:design): the built app is served on base with api answered from here (invented data only). Add a view per screen and state. Name the app's own selectors: elements per element spec (\"el-button\": \".btn\"), and per view drag, zoom and contextMenu, so those rules are tried instead of listed as not checked. check-design-rules.mjs documents every key.",
+  "base": "http://127.0.0.1:9570",
+  "api": {
+    "/yahoo/v8/finance/chart/ASML.AS": {
+      "chart": {
+        "result": [
+          {
+            "meta": { "symbol": "ASML.AS", "currency": "EUR", "gmtoffset": 3600 },
+            "timestamp": [1672041600, 1672128000, 1672646400, 1672732800, 1672819200, 1704182400, 1735804800, 1767340800],
+            "indicators": { "quote": [{ "close": [500, 510, 520, 530, 525, 600, 700, 900] }] },
+            "events": { "dividends": { "1675670400": { "date": 1675670400, "amount": 1.5 } } }
+          }
+        ],
+        "error": null
+      }
+    }
+  },
+  "primary": ".kit-btn--primary",
+  "elements": {},
+  "views": [
+    {
+      "name": "home",
+      "path": "/",
+      "ready": "#root > *",
+      "drag": [],
+      "zoom": null,
+      "contextMenu": []
+    }
+  ]
+}
