@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The app's chart in small (D-015): a white value line, red below the granted value, blue above it. -->
+  <defs>
+    <linearGradient id="gain" x1="0" y1="4" x2="0" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0493a4"/>
+      <stop offset="1" stop-color="#002454"/>
+    </linearGradient>
+    <linearGradient id="loss" x1="0" y1="16" x2="0" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3a0b0b"/>
+      <stop offset="1" stop-color="#c8332c"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="6" fill="#0b0b0b"/>
+  <path d="M4 16 L4 18 L9 22 L13 20 L15.6 16 Z" fill="url(#loss)"/>
+  <path d="M15.6 16 L18 12.5 L22 13.5 L28 5 L28 16 Z" fill="url(#gain)"/>
+  <path d="M4 16 H28" stroke="#a8acb2" stroke-width="1" stroke-dasharray="2 1.5"/>
+  <path d="M4 18 L9 22 L13 20 L18 12.5 L22 13.5 L28 5" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
