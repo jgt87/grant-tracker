@@ -15,5 +15,7 @@ Updated: 2026-12-02. Status values: `todo` / `done (code)` / `verified` / `unver
 | 9 | Deployed site on Vercel with its own price route | verified | live page showed prices; `/yahoo/...` answered 200 on 2026-12-02 |
 | 10 | CSV export, reset to defaults, blue accent, even milestone columns | verified | unit tests and browser check on :5190, 2026-12-02 |
 | 11 | Release v0.1.1 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit, 2026-12-02 |
+| 12 | Texts and amounts follow the share symbol (D-022) | verified | unit tests; browser check with ASML.AS and AAPL on :5190, 2026-12-02 |
+| 13 | Release v0.1.2 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit, 2026-12-02 |
 
 Current blocker: none.
