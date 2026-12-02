@@ -124,6 +124,17 @@ export function saveConfig(config: GrantConfig, storage: Pick<Storage, "setItem"
   storage?.setItem(STORAGE_KEY, JSON.stringify({ codec: CODEC, ...config }));
 }
 
+/** The default settings of the grant in use: the real grant's when its date is set, else the test grant's. */
+export function defaultsFor(config: Pick<GrantConfig, "grantDate">): GrantConfig {
+  return config.grantDate === REAL_GRANT_DATE ? realGrantConfig(DEFAULT_CONFIG) : DEFAULT_CONFIG;
+}
+
+/** True when every setting equals the default of the grant in use (D-017: then no reset button shows). */
+export function isDefaultConfig(config: GrantConfig): boolean {
+  const d = defaultsFor(config);
+  return (Object.keys(d) as (keyof GrantConfig)[]).every((k) => config[k] === d[k]);
+}
+
 /**
  * The last test grant date, kept apart from the settings (D-016): the settings hold the real date
  * while the real grant is in use, so the way back to the test grant reads it from here. One key, a

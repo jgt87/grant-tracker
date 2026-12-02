@@ -3,7 +3,9 @@ import {
   DEFAULT_CONFIG,
   REAL_GRANT_DATE,
   REAL_GRANT_PRICE,
+  defaultsFor,
   fixedPriceFor,
+  isDefaultConfig,
   getStoredTestDate,
   loadConfig,
   normalizeConfig,
@@ -18,6 +20,25 @@ function memoryStorage() {
   const m = new Map<string, string>();
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), map: m };
 }
+
+describe("defaults of the grant in use", () => {
+  const real = realGrantConfig(DEFAULT_CONFIG);
+
+  it("are the test or the real grant's defaults", () => {
+    expect(defaultsFor(DEFAULT_CONFIG)).toEqual(DEFAULT_CONFIG);
+    expect(defaultsFor({ grantDate: "2024-07-15" })).toEqual(DEFAULT_CONFIG);
+    expect(defaultsFor(real)).toEqual({ ...DEFAULT_CONFIG, grantDate: REAL_GRANT_DATE, asOf: "" });
+  });
+
+  it("see any changed setting, for both grants", () => {
+    expect(isDefaultConfig(DEFAULT_CONFIG)).toBe(true);
+    expect(isDefaultConfig(real)).toBe(true);
+    expect(isDefaultConfig({ ...DEFAULT_CONFIG, grantDate: "2024-07-15" })).toBe(false);
+    expect(isDefaultConfig({ ...DEFAULT_CONFIG, includeDividends: true })).toBe(false);
+    expect(isDefaultConfig({ ...real, amountEur: 25000 })).toBe(false);
+    expect(isDefaultConfig({ ...real, asOf: "2026-06-01" })).toBe(false);
+  });
+});
 
 describe("test grant date", () => {
   it("falls back to the default test date when nothing is stored", () => {

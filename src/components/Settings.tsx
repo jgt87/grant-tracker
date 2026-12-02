@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { normalizeConfig, type GrantConfig } from "../lib/config";
+import { defaultsFor, isDefaultConfig, normalizeConfig, type GrantConfig } from "../lib/config";
 import { Switch } from "../styles/kit/react/Switch";
 import { DateField, SelectField, TextField } from "./fields";
 
@@ -71,6 +71,13 @@ export function Settings({ config, onChange, today }: Props) {
         onChange={(checked) => set({ includeDividends: checked })}
         label="Add dividends paid during vesting to the value"
       />
+      {!isDefaultConfig(config) && (
+        <div className="kit-form__actions">
+          <button type="button" className="kit-btn" onClick={() => onChange(defaultsFor(config))}>
+            Reset to defaults
+          </button>
+        </div>
+      )}
     </div>
   );
 }

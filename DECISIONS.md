@@ -149,3 +149,10 @@ An entry looks like this (indented here, so it is not read as one):
 - Intent: The grant in use is visible and changeable at the top of the page; the header holds nothing else.
 - Decision: One toggle button "Test grant | Real grant" (no dates) at the top right of the header (`GrantSwitch.tsx`), drawn like the kit's segmented control: a click anywhere on it switches the grant, and the selected mark slides to the half in use (`role="switch"`, on = real grant, named by the right half's text). Each test grant date is kept in browser storage (`grant-tracker:test-grant-date`, `getStoredTestDate` / `persistTestDate` in `config.ts`); back to the test grant uses that date with the other settings unchanged, or 1 Jan 2023 when none is stored. It replaces the settings buttons "Use the real grant" and "Use the test grant" and the header badge "Test grant". The "Refresh prices" button is removed: prices load on start and again once the 6-hour cache is old. The "View today" button is removed: clearing the "View as of" date shows today.
 - Revisit when: the operator needs fresh prices within 6 hours, or a way back to today in one click.
+
+## D-017 Reset button in the settings, shown only after a change — active
+- Date: 2026-12-02
+- By: operator
+- Intent: One click takes the settings back to the defaults, without a button in the way while nothing is changed.
+- Decision: "Reset to defaults" at the end of the grant settings, shown only while a setting differs from the defaults of the grant in use (`isDefaultConfig` in `config.ts`). For the test grant the defaults are `default-grant.json` (grant date 1 Jan 2023); for the real grant they are the same with the real grant date (`defaultsFor`). A changed test grant date counts as a change, so a reset of the test grant goes back to 1 Jan 2023 and that date becomes the stored test date (D-016).
+- Revisit when: the operator wants a confirmation step, or a reset of one field.
