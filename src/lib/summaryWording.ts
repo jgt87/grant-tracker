@@ -89,7 +89,8 @@ export function summaryWording(t: Timeline): SummaryWording {
     case "vested":
       return {
         ...common,
-        valueLabel: "Value now",
+        // The page ends at the vest date (D-026): the figures are the values on that day.
+        valueLabel: "Value at vest",
         phaseLabel: "Vested",
         phaseValue: formatDate(t.vestDate),
         phaseMeta: "The shares are real shares now",

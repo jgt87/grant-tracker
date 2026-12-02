@@ -5,6 +5,11 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The tracker ends at the vest date: once vested, the chart, the CSV and the highest and lowest values stop at the last close before the vest date, the milestones table ends with the Vest row (no "Latest" row), and the key figures show "Value at vest". Before, they ran on to today, so a grant moved to an earlier date still showed values up to today.
+- Value chart: the value axis fits the values and the granted value instead of running from € 0, so a grant that never fell far shows no empty band at the bottom. On the side where the line goes farthest from the granted value (the top for a gain, the bottom for a loss), 23,8 % of the chart height stays free, so the line no longer touches the edge.
+- Value chart: the gain and loss fills are 70 % opaque (was 85 %), and the grid lines and the dotted quarter lines lie behind them.
+
 ## [0.1.8] - 2026-12-02
 
 ### Added

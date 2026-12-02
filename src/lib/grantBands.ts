@@ -30,9 +30,27 @@ export function bandPath(values: (number | null)[], granted: number, toY: ToY, s
   return `M${x(0)},${yGranted}${along}L${x(days.length - 1)},${yGranted}Z`;
 }
 
-/** The linear value-to-y map through two known points of the kit's axis: 0 and the granted value. */
-export function axisFromTwoPoints(zeroY: number, granted: number, grantedY: number): ToY | null {
-  if (!(granted > 0) || !Number.isFinite(zeroY) || !Number.isFinite(grantedY) || zeroY === grantedY) return null;
-  const perEuro = (grantedY - zeroY) / granted;
-  return (value: number) => zeroY + value * perEuro;
+/** A value on the kit's axis and its y in the plot box. */
+export interface AxisPoint {
+  value: number;
+  y: number;
+}
+
+/**
+ * The linear value-to-y map through two known points of the kit's axis, such as a grid line and the
+ * granted value. The axis need not include 0 (a fitted axis, D-027). Null when the points do not fix
+ * a line.
+ */
+export function axisThrough(a: AxisPoint, b: AxisPoint): ToY | null {
+  const finite = [a.value, a.y, b.value, b.y].every(Number.isFinite);
+  if (!finite || a.value === b.value || a.y === b.y) return null;
+  const perUnit = (b.y - a.y) / (b.value - a.value);
+  return (value: number) => a.y + (value - a.value) * perUnit;
+}
+
+/** Of the grid lines, the one farthest in value from `value`, for the most exact scale. */
+export function farthestPoint(points: readonly AxisPoint[], value: number): AxisPoint | null {
+  let best: AxisPoint | null = null;
+  for (const p of points) if (!best || Math.abs(p.value - value) > Math.abs(best.value - value)) best = p;
+  return best;
 }

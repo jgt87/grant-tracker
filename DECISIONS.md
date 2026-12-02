@@ -138,7 +138,7 @@ An entry looks like this (indented here, so it is not read as one):
 - Date: 2026-12-02
 - By: operator
 - Intent: The chart reads as gain or loss against the granted value at a glance, both measured from the €20.000 line.
-- Decision: The kit draws no fill (`area: false`). Above the granted value, the band between the dashed "Granted" line and the value line is blue: the D-012 stops from bright teal at the top of the plot to near black at the granted line. Below it, the band is red, turned over: from `--chart-loss-top` `#3a0b0b` at the granted line to `--chart-loss-bottom` `#c8332c` at zero. Both at 85 %. Nothing fills below the granted line on a gain day. The bands use the kit's own scale, read from its base and target lines after it draws (`GrantBands.tsx`, geometry in `src/lib/grantBands.ts`). The figures and the milestones table still say "(loss)" with a sign and an arrow; the band adds no meaning of its own.
+- Decision: The kit draws no fill (`area: false`). Above the granted value, the band between the dashed "Granted" line and the value line is blue: the D-012 stops from bright teal at the top of the plot to near black at the granted line. Below it, the band is red, turned over: from `--chart-loss-top` `#3a0b0b` at the granted line to `--chart-loss-bottom` `#c8332c` at the bottom of the plot. Both at 70 %, over the grid lines and the quarter lines, so the lines show through (2026-12-02; was 85 % with the quarter lines on top). Nothing fills below the granted line on a gain day. The bands use the kit's own scale, read from its grid lines (each carries its value) and target line after it draws (`GrantBands.tsx`, geometry in `src/lib/grantBands.ts`). The figures and the milestones table still say "(loss)" with a sign and an arrow; the band adds no meaning of its own.
 - Revisit when: the kit's line chart can fill between a line and a target itself.
 - The dashed granted-value line shows no "Granted: € 20.000" text: the kit always writes it, so `terminal.css` hides `.kit-chart__target-label` on this chart; the figures above name the granted value.
 - Replaces: the D-012 fill from the line down to zero.
@@ -212,3 +212,17 @@ An entry looks like this (indented here, so it is not read as one):
 - Intent: Part-time employees and people who leave before the vest date (retirement, for example) get part of the full grant; the tracker computes that part.
 - Decision: A "Partial grant" switch in the settings, off by default; while it is on, two fields show: "Part-time percentage" (`partTimePct`, above 0 and at most 100, default 100) and "Leave date" (`leaveDate`, empty by default). The factor is the part-time share × the share of the vesting period worked, pro rata by days from the grant date to the leave date (between 0 and 1); the shares still vest on the normal vest date. The factor scales the value before it buys shares, or the share count (D-023); the granted value and gain and loss follow from it (D-003). The share count shows a line such as "40,0% of the full grant: 80,0% part time × 50,0% of the period worked". With the switch off, the fields keep their values and have no effect. `partialGrant.ts`.
 - Revisit when: the grant plan's rules say otherwise (whole months, vesting on the leave date, or another formula).
+
+## D-026 The tracker ends at the vest date — active
+- Date: 2026-12-02
+- By: operator
+- Intent: The tracker follows the virtual grant only; from the vest date the shares are real shares, tracked elsewhere.
+- Decision: The values run from the grant date to the view date, and once vested to the last close before the vest date (the Vest milestone's close). The chart, the CSV, the highest and the lowest value end there; the milestones table has no "Latest" row once vested; the key figures show "Value at vest" and the change on that day. Dividends count up to the vest date (unchanged). `grant.ts` timelinePoints. Replaces: the values running on to today after the vest date.
+- Revisit when: the operator wants to follow the real shares after the vest date here too.
+
+## D-027 The value axis fits the values — active
+- Date: 2026-12-02
+- By: operator
+- Intent: The line fills the chart: no empty band the values never reach, and no line on the plot's top edge.
+- Decision: The value axis fits the values and the granted value, not from 0; it never goes below 0. On the side where the line goes farthest from the granted value (the top for a gain, the bottom for a loss), 23,8 % of the plot height stays free; on the other side 8 % of the value range (6,9 % of the plot). Grid lines stay at round values inside it. The kit options `zero: false` and `room` (CommonShared kit) do this; `axisRoom` in `chartData.ts` picks the side, `ValueChart.tsx` passes it. Replaces: the axis from 0 to the next round value above the highest value.
+- Revisit when: a chart compares grants of very different size, where an axis from 0 shows the size better.

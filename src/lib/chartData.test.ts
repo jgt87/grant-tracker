@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../test-data/asml-chart.json";
-import { quarterCloseIndexes, valueChartData } from "./chartData";
+import { axisRoom, DEEP_ROOM, NEAR_ROOM, quarterCloseIndexes, valueChartData } from "./chartData";
 import { DEFAULT_CONFIG } from "./config";
 import { buildTimeline } from "./grant";
 import { parseChart } from "./prices";
@@ -40,10 +40,24 @@ describe("valueChartData", () => {
     const t = buildTimeline(base, series, "2026-12-02");
     const d = valueChartData(t, false);
     const dates = d.quarterCloses.map((i) => t.points[i]!.date);
-    // 2023 Q1 to 2026 Q3: 15 quarters closed before 2 Dec 2026; Q4 2026 is still open.
-    expect(dates).toHaveLength(15);
+    // Vested on 1 Jan 2026, so the line ends on 31 Dec 2025 (D-026): 2023 Q1 to 2025 Q3 are marked;
+    // the close of 2025 Q4 is the line's last point, at the edge of the chart, with no line.
+    expect(dates).toHaveLength(11);
     expect(dates.slice(0, 4)).toEqual(["2023-03-31", "2023-06-30", "2023-09-29", "2023-12-29"]);
-    expect(dates.at(-1)).toBe("2026-09-30");
+    expect(dates.at(-1)).toBe("2025-09-30");
+  });
+});
+
+describe("axisRoom", () => {
+  it("keeps 23,8 % free at the top when the line goes farthest above the granted value", () => {
+    expect(axisRoom([20_500, 39_800, null], 20_000)).toEqual({ top: DEEP_ROOM, bottom: NEAR_ROOM });
+    expect(DEEP_ROOM).toBe(0.238);
+  });
+  it("keeps 23,8 % free at the bottom when the line goes farthest below it", () => {
+    expect(axisRoom([10_000, 24_000], 20_000)).toEqual({ top: NEAR_ROOM, bottom: DEEP_ROOM });
+  });
+  it("keeps the kit's default of 8 % of the value range on the other side", () => {
+    expect(NEAR_ROOM).toBeCloseTo(0.069, 3);
   });
 });
 

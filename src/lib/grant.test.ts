@@ -85,11 +85,13 @@ describe("buildTimeline on real history (grant 2023-01-01, vest 2026-01-01)", ()
     const t = buildTimeline(config(), series, "2026-12-02");
     expect(t.points[0]?.date).toBe("2023-01-02");
     expect(t.points[0]?.value).toBeCloseTo(39 * 516.9, 6);
-    expect(t.latest?.date).toBe("2026-11-30");
-    expect(t.total).toBeCloseTo(39 * 1222, 6);
+    // Vested on 2026-01-01: the timeline ends at the last close before the vest date (D-026).
+    expect(t.latest?.date).toBe("2025-12-31");
+    expect(t.points.at(-1)?.date).toBe("2025-12-31");
+    expect(t.total).toBeCloseTo(39 * 921.4, 6);
     expect(t.grantedValue).toBeCloseTo(39 * 503.8, 6);
-    expect(t.gainEur).toBeCloseTo(39 * 1222 - 39 * 503.8, 6);
-    expect(t.gainPct).toBeCloseTo(1222 / 503.8 - 1, 9);
+    expect(t.gainEur).toBeCloseTo(39 * 921.4 - 39 * 503.8, 6);
+    expect(t.gainPct).toBeCloseTo(921.4 / 503.8 - 1, 9);
   });
 
   it("measures gain from the granted shares, not the part of the amount that buys no share", () => {
@@ -144,10 +146,20 @@ describe("buildTimeline on real history (grant 2023-01-01, vest 2026-01-01)", ()
     const t = buildTimeline(config({ includeDividends: true }), series, "2026-12-02");
     // 12 ex-dates from 2023-02-06 to 2025-10-28 sum to 18.76 per share.
     expect(t.latest?.dividends).toBeCloseTo(39 * 18.76, 6);
-    expect(t.total).toBeCloseTo(39 * 1222 + 39 * 18.76, 6);
+    expect(t.total).toBeCloseTo(39 * 921.4 + 39 * 18.76, 6);
     const without = buildTimeline(config(), series, "2026-12-02");
     expect(without.latest?.dividends).toBeCloseTo(39 * 18.76, 6);
-    expect(without.total).toBeCloseTo(39 * 1222, 6);
+    expect(without.total).toBeCloseTo(39 * 921.4, 6);
+  });
+
+  it("ends at the vest date: no values after it, and the vest value is the Vest milestone's", () => {
+    const t = buildTimeline(config({ grantDate: "2023-01-01", vestYears: 2 }), series, "2026-12-02");
+    expect(t.phase).toBe("vested");
+    expect(t.points.every((p) => p.date < "2025-01-01")).toBe(true);
+    expect(t.latest).toEqual(t.milestones.at(-1)?.point);
+    expect(t.high && t.high.date < "2025-01-01").toBe(true);
+    // While vesting the timeline still runs to the view date.
+    expect(buildTimeline(config({ asOf: "2024-07-01" }), series, "2026-12-02").latest?.date).toBe("2024-07-01");
   });
 
   it("finds the high and the low of the period", () => {

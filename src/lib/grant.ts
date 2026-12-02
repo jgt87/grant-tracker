@@ -146,15 +146,24 @@ function phaseOn(asOf: string, grantDate: string, vest: string): Phase {
   return asOf < vest ? "vesting" : "vested";
 }
 
-/** Value per trading day from the grant date to the view date, with dividends paid during vesting. */
+/**
+ * The last day of the timeline. The tracker follows the virtual grant from the grant date to the
+ * vest date; after it the shares are real shares, so values and dividends stop there (D-026). The
+ * last value is then the last close before the vest date, the same close as the Vest milestone's.
+ */
+function timelineEnd(asOf: string, vest: string): string {
+  return asOf < vest ? asOf : addDays(vest, -1);
+}
+
+/** Value per trading day from the grant date to the view date or the vest date, with dividends paid during vesting. */
 function timelinePoints(config: GrantConfig, series: PriceSeries | null, asOf: string, vest: string, shares: number): TimelinePoint[] {
-  // Dividends count from the grant date up to the vest date; after it the shares are real.
+  const end = timelineEnd(asOf, vest);
   const dividends = (series?.dividends ?? []).filter((d) => d.date >= config.grantDate && d.date <= vest);
   const points: TimelinePoint[] = [];
   let perShare = 0;
   let di = 0;
   for (const p of series?.prices ?? []) {
-    if (p.date < config.grantDate || p.date > asOf) continue;
+    if (p.date < config.grantDate || p.date > end) continue;
     while (di < dividends.length && dividends[di]!.date <= p.date) perShare += dividends[di++]!.amount;
     points.push({ date: p.date, close: p.close, value: shares * p.close, dividends: shares * perShare });
   }

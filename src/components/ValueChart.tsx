@@ -1,5 +1,5 @@
 import { useMemo, useRef, type CSSProperties } from "react";
-import { valueChartData } from "../lib/chartData";
+import { axisRoom, valueChartData } from "../lib/chartData";
 import type { GrantConfig } from "../lib/config";
 import { formatDate, formatMoney } from "../lib/format";
 import type { Timeline } from "../lib/grant";
@@ -23,6 +23,10 @@ export function ValueChart({ timeline: t, config, currency }: Props) {
       series: [{ name: "", values }],
       // No kit fill: the gain and loss bands start at the granted value (GrantBands, D-015).
       area: false,
+      // The value axis fits the values and the granted value, with room above and below, instead of
+      // starting at 0, so the line fills the plot (D-027).
+      zero: false,
+      room: axisRoom(values, t.grantedValue),
       // The line only: its label is hidden (terminal.css, D-015); GrantBands reads the line's y.
       targets: t.grantedValue > 0 ? [{ value: t.grantedValue, label: "Granted" }] : [],
       format: (v: number | null) => (v === null ? "Not yet" : formatMoney(v, currency, true)),

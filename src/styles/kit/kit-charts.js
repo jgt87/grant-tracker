@@ -22,6 +22,10 @@
   "accent" or "chart-1" ... "chart-6", always kit tokens; a label still says what each one means.
   Bar list extras: data.share (value and share), data.base "first" (a funnel). Bar chart: a series
   with type "line" (and axis "right" for its own scale) is drawn as a line over the bars.
+  Line and area axis: from 0 by default; data.zero false fits it to the values (and targets), so a
+  line far above 0 fills the plot; it never goes below 0 for values that are not negative. With it,
+  data.room { top, bottom } sets the free space above and below the values as a share of the axis
+  height (each 0 to 0.45; default 8 % of the value range on each side).
 */
 (function () {
   "use strict";
@@ -67,6 +71,29 @@
     var raw = max / ticks, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
     var step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
     return { max: Math.ceil(max / step) * step, step: step };
+  }
+  // A line chart's axis ends at least this share of its range beyond the highest (and the lowest)
+  // value, so the line never runs along the plot's edge: a peak just under a round value drew the
+  // line on the top border (finance tracker, 2 Dec 2026).
+  var HEADROOM = 0.08;
+  // The line chart's value axis: from 0 (the default), or fitted to the values with data.zero false.
+  function lineRange(lo, hi, data) {
+    if (data.zero !== false) return niceRange(lo * (1 + HEADROOM), hi * (1 + HEADROOM), 4);
+    // Fitted: the axis ends a set room beyond the values, not on a round step, so no empty band is
+    // shown that the values never reach; the grid marks the round values inside it. The room is a
+    // share of the axis height per side (data.room { top, bottom }); by default HEADROOM of the
+    // value range on each side.
+    var span = hi - lo || Math.abs(hi) || 1, even = HEADROOM / (1 + 2 * HEADROOM);
+    var room = data.room || {}, top = fraction(room.top, even), bottom = fraction(room.bottom, even);
+    var height = span / (1 - top - bottom), min = lo - bottom * height;
+    // Never below 0 for values that are not negative: then the top room is a share of 0 to max.
+    if (lo >= 0 && min < 0) { min = 0; height = hi / (1 - top); }
+    return { min: min, max: min + height, step: niceMax(span, 4).step };
+  }
+  // A share between 0 and 0.45 (so both sides together leave room for the values), else `fallback`.
+  function fraction(v, fallback) {
+    var n = Number(v);
+    return v !== undefined && v !== null && n >= 0 && n <= 0.45 ? n : fallback;
   }
   function niceRange(min, max, ticks) {
     if (!(min < 0)) { var s = niceMax(max, ticks); return { min: 0, max: s.max, step: s.step }; }
@@ -201,9 +228,12 @@
   }
   function grid(svg, s, pad, scale, opts) {
     var g = svgEl("g", { class: "kit-chart__grid" }, svg), lo = scale.min || 0;
-    for (var v = lo; v <= scale.max + 1e-9; v += scale.step) {
+    // Lines at the round values (multiples of the step) inside the axis: a fitted axis need not
+    // start on one. data-value lets an overlay read the scale without copying it.
+    var first = Math.ceil(lo / scale.step - 1e-9);
+    for (var k = first, v = k * scale.step; v <= scale.max + 1e-9; k++, v = k * scale.step) {
       var y = pad.t + (s.h - pad.t - pad.b) * (1 - (v - lo) / (scale.max - lo));
-      svgEl("line", { x1: pad.l, x2: s.w - pad.r, y1: y, y2: y, "stroke-dasharray": v === 0 ? null : "4 4", class: v === 0 ? "kit-chart__base" : "kit-chart__line" }, g);
+      svgEl("line", { x1: pad.l, x2: s.w - pad.r, y1: y, y2: y, "data-value": v, "stroke-dasharray": v === 0 ? null : "4 4", class: v === 0 ? "kit-chart__base" : "kit-chart__line" }, g);
       svgEl("text", { x: pad.l - 8, y: y + 4, "text-anchor": "end", class: "kit-chart__label" }, g).textContent = fmt(v, opts);
     }
   }
@@ -421,14 +451,16 @@
     var known = function (v) { return v !== null; };
     var all = [].concat.apply([], sr.map(function (x) { return x.values; })).filter(known);
     if (!labels.length || !sr.some(function (x) { return x.values.filter(known).length >= 2; })) { empty(host, data); return; }
-    var scale = niceRange(Math.min.apply(null, [0].concat(all)), Math.max(Math.max.apply(null, [0].concat(all)), targetMax(data)), 4);
+    // From 0 by default; fitted, the targets count too, so a target line stays on the plot.
+    var span = data.zero === false ? all.concat((data.targets || []).map(function (t) { return Number(t && t.value); }).filter(isFinite)) : [0].concat(all, targetMax(data));
+    var scale = lineRange(Math.min.apply(null, span), Math.max.apply(null, span), data);
     var svg = frame(host, s, data.title);
     var pad = { t: 12, r: 16, b: 28, l: 44 }, plotW = s.w - pad.l - pad.r, plotH = s.h - pad.t - pad.b;
     grid(svg, s, pad, scale, data);
     targets(svg, s, pad, scale, data, false);
     var px = function (i) { return pad.l + (labels.length < 2 ? plotW / 2 : (plotW * i) / (labels.length - 1)); };
     var py = function (v) { return pad.t + plotH * (1 - (v - scale.min) / (scale.max - scale.min)); };
-    var base = py(0);
+    var base = py(scale.min > 0 ? scale.min : 0);   // an area fills down to 0, or to the axis when it starts above 0
     var defs = svgEl("defs", {}, svg), paths = [];
     var uid = "k" + Math.random().toString(36).slice(2, 8);
     sr.forEach(function (x, si) {

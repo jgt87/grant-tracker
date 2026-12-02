@@ -37,8 +37,15 @@
   overflow: visible;
   pointer-events: none;
 }
-/* The gain and loss bands (D-015), under the quarter lines, at 85 % over the plot background. */
-.grant-chart__bands path { fill-opacity: 0.85; }
+/* design: the grid lines and the quarter lines lie behind the gain and loss bands, and the bands
+   are 70 % opaque, so the lines show through them (operator, 2026-12-02; D-015). Paint order inside
+   the chart: plot background, quarter lines (z 0), the kit's SVG with its grid and value line (z 1),
+   the bands (z 1, later in the page), the kit's tooltip (z 2). */
+.grant-chart { isolation: isolate; }
+.grant-chart__quarters { z-index: 0; }
+.grant-chart .kit-chart__svg { position: relative; z-index: 1; }
+.grant-chart__bands { z-index: 1; }
+.grant-chart__bands path { fill-opacity: 0.7; }
 /* design: the kit's horizontal grid lines, the zero line included, have the colour and the dots of
    the quarter lines, so both directions of the grid read as one (operator, 2026-12-02). A CSS
    stroke-dasharray wins over the kit's "4 4" attribute. */

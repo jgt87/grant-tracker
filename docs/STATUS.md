@@ -34,5 +34,7 @@ Updated: 2026-12-02. Status values: `todo` / `done (code)` / `verified` / `unver
 | 28 | Chart: horizontal grid lines and the zero line dotted, in the colour of the vertical dotted lines | verified | computed stroke, opacity and dashes equal in the browser on :5190, 2026-12-02 |
 | 29 | Countdown to the grant start (00:01 local time) on the real grant page | verified | real grant page on :5190 ticked 00:48:30 → 00:48:28 in 2 s; settings restored after the check; all checks pass, 2026-12-02 |
 | 30 | Release v0.1.8 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit; live bundle has the countdown and the dotted grid, 2026-12-02 |
+| 31 | The tracker ends at the vest date (D-026) | verified | grant 1 Sep 2020 on :5190: chart to Aug 2023, Vest row 31 Aug 2023, "Value at vest" € 38.683, no Latest row; settings restored; all checks pass, 2026-12-02 |
+| 32 | Value axis fitted to the values, 23,8 % free on the deeper side (D-027); fills at 70 % over the grid and quarter lines | verified | on :5190 test grant 2023: 23,8 % free at the top; grant 15 Jul 2024 viewed on 1 Jun 2025 (a loss): the deeper side's room at the bottom (measured at the earlier 21,4 %), bands drawn; settings restored; all checks pass, 2026-12-02 |
 
 Current blocker: none.

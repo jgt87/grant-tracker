@@ -34,7 +34,7 @@ describe("milestoneRows", () => {
   });
 
   it("puts the change in money and in percent in 2 cells", () => {
-    const { timeline: t, config } = named("vested, with dividends");
+    const { timeline: t, config } = named("vesting");
     const now = milestoneRows(t, config.includeDividends, "EUR").find((r) => r.key === "now");
     expect(now?.cells[4]).toMatch(/^[+−]€/);
     expect(now?.cells[5]).toMatch(/^[+−][\d.,]+%$/);
@@ -42,11 +42,18 @@ describe("milestoneRows", () => {
 
   it("measures the change from the granted value, with dividends when they count", () => {
     const { timeline: t } = named("vested, with dividends");
-    const now = (dividends: boolean) => milestoneRows(t, dividends, "EUR").find((r) => r.key === "now");
-    const latest = t.latest;
-    if (!latest) throw new Error("no latest close");
-    expect(now(false)?.change).toBeCloseTo(latest.value - t.grantedValue, 6);
-    expect(now(true)?.change).toBeCloseTo(latest.value + latest.dividends - t.grantedValue, 6);
+    const vest = (dividends: boolean) => milestoneRows(t, dividends, "EUR").find((r) => r.key === "Vest");
+    const last = t.latest;
+    if (!last) throw new Error("no last close");
+    expect(vest(false)?.change).toBeCloseTo(last.value - t.grantedValue, 6);
+    expect(vest(true)?.change).toBeCloseTo(last.value + last.dividends - t.grantedValue, 6);
+  });
+
+  it("ends with the Vest row's value once vested: no Latest row, and nothing after the vest date", () => {
+    const { timeline: t, config } = named("vested, with dividends");
+    const rows = milestoneRows(t, config.includeDividends, "EUR");
+    expect(rows.map((r) => r.key)).toEqual(["Grant", "1 year since grant", "2 years since grant", "Vest", "high", "low"]);
+    expect(rows.every((r) => r.date < t.vestDate)).toBe(true);
   });
 
   it("shows no latest row before the grant, and 'Not yet' for a milestone with no close", () => {

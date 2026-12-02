@@ -27,13 +27,16 @@ interface RowSource {
   point: TimelinePoint | null;
 }
 
-/** Grant, anniversaries and vest, then the highest, the lowest and (once granted) the latest value. */
+/**
+ * Grant, anniversaries and vest, then the highest, the lowest and, while vesting, the latest value.
+ * Once vested the Vest row is the last value (D-026), so there is no Latest row.
+ */
 function rowSources(t: Timeline): RowSource[] {
   return [
     ...t.milestones.map((m) => ({ key: m.label, label: m.label, date: m.date, point: m.point })),
     ...(t.high ? [{ key: "high", label: "Highest", date: t.high.date, point: t.high }] : []),
     ...(t.low ? [{ key: "low", label: "Lowest", date: t.low.date, point: t.low }] : []),
-    ...(t.latest && t.phase !== "pending" ? [{ key: "now", label: "Latest", date: t.latest.date, point: t.latest }] : []),
+    ...(t.latest && t.phase === "vesting" ? [{ key: "now", label: "Latest", date: t.latest.date, point: t.latest }] : []),
   ];
 }
 
