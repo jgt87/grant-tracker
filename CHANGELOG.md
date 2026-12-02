@@ -5,6 +5,8 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-02
+
 ### Fixed
 - The change column of the milestones table has the same text size as the rest of the table.
 
