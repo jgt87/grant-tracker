@@ -24,5 +24,7 @@ Updated: 2026-12-02. Status values: `todo` / `done (code)` / `verified` / `unver
 | 18 | Release v0.1.4 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit; live site has the partial grant, 2026-12-02 |
 | 19 | Scroll kept on chart redraw; settings parts open smoothly | verified | scrollY and height steps measured in the browser on :5190, 2026-12-02 |
 | 20 | Release v0.1.5 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit; live site has the smooth opening, 2026-12-02 |
+| 21 | Milestones change column at the table text size | verified | font sizes measured in the browser on :5190 (all 14 px, no overflow), 2026-12-02 |
+| 22 | Release v0.1.6 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit; live site has the fix, 2026-12-02 |
 
 Current blocker: none.
