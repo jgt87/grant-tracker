@@ -5,6 +5,8 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-02
+
 ### Changed
 - The dotted quarterly-close lines on the chart are white.
 - The page follows the share symbol in the settings: the heading and the browser tab name the share, the help under the symbol says what it is, and every amount, the chart and the CSV use the share's currency. The grant value is in that currency; there is no currency conversion.
