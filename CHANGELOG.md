@@ -5,6 +5,12 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Before the grant, the "Grant starts" figure counts down to 00:01 on the grant date (local time), each second: "in 29 days 00:48:30". At 00:01 the page moves to the vesting phase. A past "View as of" date keeps the day count.
+
+### Changed
+- Value chart: the horizontal grid lines, the zero line included, are dotted and have the colour of the dotted vertical lines.
+
 ## [0.1.7] - 2026-12-02
 
 ### Changed

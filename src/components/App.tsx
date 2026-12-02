@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePrices } from "../hooks/usePrices";
 import { fixedPriceFor, loadConfig, moveToRealGrantOnce, persistTestDate, saveConfig, type GrantConfig } from "../lib/config";
 import { localToday } from "../lib/dates";
@@ -16,6 +16,9 @@ export function App() {
   // On the first load from the real grant date, saved test settings move to the real grant once (D-018).
   const [config, setConfig] = useState<GrantConfig>(() => moveToRealGrantOnce(localToday()) ?? loadConfig());
   const today = localToday();
+  // When the countdown to the grant ends, draw the page again: `today` is then the grant date.
+  const [, setRedraw] = useState(0);
+  const onGrantStart = useCallback(() => setRedraw((n) => n + 1), []);
   // Saved only after a change: a stored value that failed to decode stays as it is (shared code rules, Persistence).
   const loaded = useRef(config);
   useEffect(() => {
@@ -43,7 +46,7 @@ export function App() {
       <Header config={config} instrument={instrument} vestDate={timeline.vestDate} onChange={setConfig} />
       <main id="main" className="kit-container kit-stack">
         <PriceNotice error={error} series={series} />
-        <Summary timeline={timeline} config={config} currency={instrument.currency} loading={loading && !series} />
+        <Summary timeline={timeline} config={config} currency={instrument.currency} loading={loading && !series} onGrantStart={onGrantStart} />
         <Panel id="chart" title="Value of the grant" action={<ExportButton timeline={timeline} config={config} currency={instrument.currency} />}>
           <ValueChart timeline={timeline} config={config} currency={instrument.currency} />
         </Panel>

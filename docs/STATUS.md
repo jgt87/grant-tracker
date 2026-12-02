@@ -31,5 +31,7 @@ Updated: 2026-12-02. Status values: `todo` / `done (code)` / `verified` / `unver
 | 25 | Milestones change in 3 aligned cells; Grant row as the 0 % baseline; anniversary rows "N years since grant" | verified | gaps between texts measured in the browser on :5190 (1440 px: 125–127 px; 864 px: 55–58 px), all checks pass, 2026-12-02 |
 | 26 | 15-second limit on the price download | verified | unit test with a source that never answers; all checks pass, 2026-12-02 |
 | 27 | Release v0.1.7 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit; live bundle has the new table and the download limit, 2026-12-02 |
+| 28 | Chart: horizontal grid lines and the zero line dotted, in the colour of the vertical dotted lines | verified | computed stroke, opacity and dashes equal in the browser on :5190, 2026-12-02 |
+| 29 | Countdown to the grant start (00:01 local time) on the real grant page | verified | real grant page on :5190 ticked 00:48:30 → 00:48:28 in 2 s; settings restored after the check; all checks pass, 2026-12-02 |
 
 Current blocker: none.

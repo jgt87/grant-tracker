@@ -14,7 +14,7 @@ Open http://127.0.0.1:5190. For the built app: `npm run build`, then `npm run pr
 - The grant is a value or a number of shares ("Grant given as"). A value converts to shares at a reference price: last close before the grant date,
   first close on or after it, or the average of N closes before it. Fractional shares by default, or whole shares rounded down. A share count is used as given, and its granted value is the count at the same reference price.
 - An optional partial grant: a part-time percentage and a leave date (pro rata by days worked; the shares still vest on the vest date), shown after the "Partial grant" switch.
-- Value now, change since the grant, shares, and vesting progress with the days left.
+- Value now, change since the grant, shares, and vesting progress with the days left. Before the grant, a countdown to 00:01 on the grant date (local time), updated each second.
 - Daily value chart with the granted value as a reference line; while vesting, the axis runs to
   the vest date.
 - Milestones table: grant, each anniversary, vest, highest, lowest and latest value.

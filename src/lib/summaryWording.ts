@@ -37,6 +37,8 @@ export interface SummaryWording {
   phaseLabel: string;
   phaseValue: string;
   phaseMeta: string;
+  /** Before the grant: the vest date alone, for under the live countdown that replaces "in N days". */
+  vestNote: string;
 }
 
 const TREND_CLASS = {
@@ -66,7 +68,7 @@ export function summaryWording(t: Timeline): SummaryWording {
   const gain = t.gainEur ?? 0;
   const trend = gain > 0 ? "up" : gain < 0 ? "down" : "flat";
   const gainWord = trend === "up" ? "(gain)" : trend === "down" ? "(loss)" : "";
-  const common = { gainWord, trend, trendClass: trendClass(t.gainEur) } as const;
+  const common = { gainWord, trend, trendClass: trendClass(t.gainEur), vestNote: `vests ${formatDate(t.vestDate)}` } as const;
   switch (t.phase) {
     case "pending":
       return {

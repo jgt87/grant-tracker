@@ -4,6 +4,7 @@ import type { Reference, Timeline } from "../lib/grant";
 import { grantFactor } from "../lib/partialGrant";
 import { partialLine, referenceSource, summaryWording, type SummaryWording } from "../lib/summaryWording";
 import { Loading } from "../styles/kit/react/Loading";
+import { GrantCountdown } from "./GrantCountdown";
 
 interface Props {
   timeline: Timeline;
@@ -11,10 +12,14 @@ interface Props {
   /** The share's currency; the grant amount is in the same currency (D-022). */
   currency: string;
   loading: boolean;
+  /** Runs when the live countdown to the grant ends, so the page moves to the vesting phase. */
+  onGrantStart?: () => void;
 }
 
+const noop = () => {};
+
 /** The key figures, in the shared kit's figure row. */
-export function Summary({ timeline: t, config, currency, loading }: Props) {
+export function Summary({ timeline: t, config, currency, loading, onGrantStart = noop }: Props) {
   const words = summaryWording(t);
   return (
     <section className="kit-panel" aria-label="Summary">
@@ -22,7 +27,7 @@ export function Summary({ timeline: t, config, currency, loading }: Props) {
         <ValueFigure t={t} words={words} currency={currency} loading={loading} />
         <ChangeFigure t={t} words={words} currency={currency} amount={config.grantBy === "amount" ? config.amountEur * grantFactor(t.partial) : null} />
         <SharesFigure shares={t.shares} reference={t.reference} currency={currency} partial={partialLine(t.partial)} />
-        <PhaseFigure t={t} words={words} />
+        <PhaseFigure t={t} words={words} live={t.phase === "pending" && !config.asOf} onGrantStart={onGrantStart} />
       </div>
     </section>
   );
@@ -87,12 +92,25 @@ function SharesFigure({ shares, reference, currency, partial }: { shares: number
   );
 }
 
-function PhaseFigure({ t, words }: { t: Timeline; words: SummaryWording }) {
+/**
+ * `live`: before the grant, viewed today: a countdown to the grant's start replaces "in N days"
+ * (operator, 2026-12-02). A past view date keeps the day count, as the clock is not that day's.
+ */
+function PhaseFigure({ t, words, live, onGrantStart }: { t: Timeline; words: SummaryWording; live: boolean; onGrantStart: () => void }) {
   return (
     <div>
       <div className="kit-figure__label">{words.phaseLabel}</div>
       <div className="kit-figure__value">{words.phaseValue}</div>
-      <div className="kit-figure__note">{words.phaseMeta}</div>
+      {live ? (
+        <>
+          <div className="kit-figure__note">
+            <GrantCountdown grantDate={t.grantDate} onStart={onGrantStart} />
+          </div>
+          <div className="kit-figure__note">{words.vestNote}</div>
+        </>
+      ) : (
+        <div className="kit-figure__note">{words.phaseMeta}</div>
+      )}
       <div
         className="kit-progress kit-figure__bar"
         role="progressbar"
