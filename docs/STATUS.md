@@ -19,5 +19,8 @@ Updated: 2026-12-02. Status values: `todo` / `done (code)` / `verified` / `unver
 | 13 | Release v0.1.2 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit, 2026-12-02 |
 | 14 | Grant given as a value or a share count (D-023) | verified | `grant.test.ts`; browser check with 25 shares on :5190, 2026-12-02 |
 | 15 | Release v0.1.3 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit; live site has the setting, 2026-12-02 |
+| 16 | Partial grant: part time and leave date (D-025) | done (code) | `partialGrant.test.ts`, `grant.test.ts`; browser check on :5190, 2026-12-02; formula not checked against the grant plan's rules |
+| 17 | Higher chart, Arial text, larger trend arrows (D-024) | verified | browser check and design checks, 2026-12-02 |
+| 18 | Release v0.1.4 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit; live site has the partial grant, 2026-12-02 |
 
 Current blocker: none.
