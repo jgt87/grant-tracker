@@ -110,6 +110,9 @@
 /* design: the up and down arrows of a gain or loss are drawn larger than the kit's 0.8em, so they read
    at a glance; they still fit the 2 ch the milestones columns keep for them (TREND_MARK). */
 .kit-trend::before { font-size: 1.25em; line-height: 1; }
+/* design: in the milestones table the change has the table's text size, not the kit trend's small size
+   (operator, 2026-12-02); the column widths count in the table's ch, so they fit it exactly. */
+.milestones-table .kit-trend { font-size: inherit; }
 
 /* design: D-024 the monospace font where the text is mostly figures: the key figures and their notes,
    the chart (axis, read-out), and the whole milestones table (its column widths count in ch). */
