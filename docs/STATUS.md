@@ -30,5 +30,6 @@ Updated: 2026-12-02. Status values: `todo` / `done (code)` / `verified` / `unver
 | 24 | Milestones row logic and the price-source wording in tested pure modules; component tests | verified | rendered HTML equal to snapshots of the code before the move; all checks pass, 2026-12-02 |
 | 25 | Milestones change in 3 aligned cells; Grant row as the 0 % baseline; anniversary rows "N years since grant" | verified | gaps between texts measured in the browser on :5190 (1440 px: 125–127 px; 864 px: 55–58 px), all checks pass, 2026-12-02 |
 | 26 | 15-second limit on the price download | verified | unit test with a source that never answers; all checks pass, 2026-12-02 |
+| 27 | Release v0.1.7 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit; live bundle has the new table and the download limit, 2026-12-02 |
 
 Current blocker: none.
