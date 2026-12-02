@@ -1,7 +1,7 @@
 {
   "name": "grant-tracker",
   "private": true,
-  "version": "0.1.6",
+  "version": "0.1.7",
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || echo commit-msg hook: after git init, run npm run prepare",

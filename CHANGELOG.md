@@ -5,6 +5,8 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-02
+
 ### Changed
 - Milestones table: the change vs the granted value is in 3 cells under one header (arrow, amount, percentage), so each lines up in its own column; the percentage has no brackets.
 - Milestones table: the "Close" column is now "Share price", as the Grant row shows the grant's reference price.
