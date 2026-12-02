@@ -1,16 +1,20 @@
 ---
-colors:                 # the shared kit's neutral palette (src/styles/kit/tokens.css), D-001
-  bg: "#f6f6f7"
-  surface: "#ffffff"
-  ink: "#1f2328"
-  muted: "#5a5f66"
-  border: "#dcdde0"
-  border-strong: "#6e737a"
-  accent: "#1f2328"
-  on-accent: "#ffffff"
-  danger: "#b42318"
+colors:                 # one dark terminal palette (src/styles/kit/tokens.css), D-010
+  bg: "#000000"
+  surface: "#0b0b0b"
+  ink: "#f2f2f2"
+  muted: "#ffa028"        # labels and titles are amber
+  border: "#2a2a2a"
+  border-strong: "#8a8a8a"
+  accent: "#ffa028"
+  on-accent: "#000000"
+  ok: "#3fd17a"           # gain, with sign + arrow + word
+  danger: "#ff5a52"       # loss, with sign + arrow + word
+  chart-line: "#ffffff"
+  chart-plot-top: "#4a8fd4"
+  chart-plot-bottom: "#071a52"
 typography:
-  ui: "Arial, 'Helvetica Neue', Helvetica, 'Segoe UI', system-ui, sans-serif"
+  ui: "'Cascadia Mono', Consolas, 'Courier New', monospace"
   mono: "'Cascadia Mono', Consolas, 'Courier New', monospace"
   scale: [11, 12, 14, 16, 20, 26]
   roles:
@@ -19,7 +23,7 @@ typography:
     body:    { weight: 400, size: 16, line: 24 }
     title:   { weight: 600, size: 16, line: 24 }
     heading: { weight: 650, size: 20, line: 28 }
-rounded: { sm: 4, md: 6, lg: 8 }
+rounded: { sm: 2, md: 3, lg: 4 }
 spacing: [4, 8, 12, 16, 24, 32]
 motion: { tempo: 1 }
 components:
@@ -30,26 +34,30 @@ components:
 # Design — Grant Tracker
 
 ## Overview
-Creative North Star: **"Quiet ledger"**. One page, read top to bottom: the figures, the chart, the
-milestones, the settings. Grey and ink only (D-001); the value line is the darkest mark on the page.
+Creative North Star: **"Market terminal"**. One dark page, read top to bottom: the figures, the
+chart, the milestones, the settings. Black surfaces, amber labels, white figures, a monospace font
+and almost square corners (D-010). There is one theme and no theme switch.
 
 The screen is built from the shared UI kit (D-006): `kit-header`, `kit-panel`, `kit-figures`,
-`kit-progress`, `kit-table`, `kit-form`, `kit-notice`, `kit-badge`, and the React parts Chart (line),
-Switch, Loading, Icon and ThemeToggle. Restyle through `src/styles/kit/tokens.css`, never in `kit.css`.
+`kit-progress`, `kit-table`, `kit-form`, `kit-notice`, `kit-badge`, `kit-trend`, and the React parts
+Chart (line), Switch, Loading and Icon. Restyle through `src/styles/kit/tokens.css`; the few rules the
+kit has no token for are in `src/styles/terminal.css`, never in `kit.css`.
 
 ## Named Rules
-- **The Colour Is Content Rule** — accent marks action, focus, selection; never decoration.
+- **Amber-Labels Rule** — labels, titles, axis text and actions are amber; figures are white.
 - **Flat-By-Default** — shadows only on floating layers (tooltips, menus).
-- **Paired-Signal** — gain and loss show a sign, an arrow and a word; estimates say "(estimate)".
+- **Paired-Signal** — gain is green and loss is red, always with a sign, an arrow and the word "(gain)" or "(loss)"; estimates say "(estimate)".
 - **Marked-Mode Rule** — a test grant and a view date in the past each show a badge in the header.
 
 ## Charts
-One series, no legend (the panel title names it). Area fill from the kit, the granted value as a
-dashed reference line, hover read-out from the kit. The milestones table is the table view.
+One series, no legend (the panel title names it). The plot area is a blue gradient, dark at the
+bottom and light at the top, under a 2px white line and dark dotted grid lines, with no area fill.
+The granted value is a dashed reference line. Hover read-out from the kit. The milestones table is the
+table view. White on the lightest blue is 3.4:1 (the 3:1 graphics minimum).
 
 ## Motion
 The kit's draw-in on first render; nothing else moves. Reduced motion turns it off.
 
 ## Do's / Don'ts
 - Do: tabular numbers in figures and tables; dates as "2 Jan 2023".
-- Don't: green or red for gain or loss, gradient text, glowing shadows, "connected" status pills.
+- Don't: green or red without a sign and a word, a light theme, gradient text, glowing shadows, "connected" status pills.

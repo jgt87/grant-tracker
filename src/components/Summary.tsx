@@ -46,7 +46,7 @@ function ChangeFigure({ t, words, amountEur }: { t: Timeline; words: SummaryWord
       <div className="kit-figure__label">Change since grant</div>
       <div className="kit-figure__value">{t.gainEur === null ? "—" : formatEurSigned(t.gainEur)}</div>
       {t.gainPct !== null && (
-        <span className={`kit-trend kit-trend--${words.trend}`}>
+        <span className={words.trendClass}>
           {formatPctSigned(t.gainPct)} on {formatEur(t.grantedValue, true)} {words.gainWord}
         </span>
       )}

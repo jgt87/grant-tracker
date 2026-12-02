@@ -1,55 +1,59 @@
 /*
-  UI kit tokens, the default: neutral colours. Monochrome greys with a near-black accent, and chart
-  colours that stay apart for colour-blind readers (after the Okabe-Ito set). Every pair meets WCAG
-  AA in light and dark. Restyle a project by changing these values only; the components in kit.css
-  follow. Light by default, dark when the computer prefers it (or with data-theme="dark" on <html>;
-  data-theme="light" keeps it light). tokens-blue.css holds a blue palette in the same token names.
+  UI kit tokens for this project: one dark terminal palette (D-010), no light theme and no theme
+  switch. Black surfaces, amber labels and actions, white figures, green and red only for gain and
+  loss (always with a sign and a word). Restyle by changing these values only; the components in
+  kit.css follow. Built from the kit's neutral tokens; only the colour values and the UI font differ.
 */
 :root {
-  color-scheme: light;   /* the browser draws its own parts (scrollbars, pickers) to match */
-  --kit-gradient-from: #5a5f66;
-  --kit-gradient-to: #1f2328;
+  color-scheme: dark;   /* the browser draws its own parts (scrollbars, pickers) to match */
+  --kit-gradient-from: #1a1a1a;
+  --kit-gradient-to: #000000;
   --kit-gradient: linear-gradient(45deg, var(--kit-gradient-from) 0%, var(--kit-gradient-to) 100%);   /* design: the kit's one gradient, for the header band */
-  --kit-on-gradient: #ffffff;
+  --kit-on-gradient: #ffa028;
 
-  --kit-accent: #1f2328;
-  --kit-title: #1f2328;
-  --kit-icon: #1f2328;
-  --kit-accent-hover: color-mix(in srgb, var(--kit-accent) 87%, white);
-  --kit-accent-soft: #ececee;
-  --kit-on-accent: #ffffff;
-  --kit-accent-2: #5a5f66;
+  --kit-accent: #ffa028;
+  --kit-title: #ffa028;
+  --kit-icon: #ffa028;
+  --kit-accent-hover: color-mix(in srgb, var(--kit-accent) 80%, white);
+  --kit-accent-soft: #2e1f08;
+  --kit-on-accent: #000000;
+  --kit-accent-2: #4aa3ff;
   /* Tints of the accent for surfaces (the accent at 8, 16 and 32 % over the surface): a hovered row,
      a selected row, a picked chip; text on them stays --kit-text. */
   --kit-accent-tint-1: color-mix(in srgb, var(--kit-accent) 8%, var(--kit-surface));
   --kit-accent-tint-2: color-mix(in srgb, var(--kit-accent) 16%, var(--kit-surface));
   --kit-accent-tint-3: color-mix(in srgb, var(--kit-accent) 32%, var(--kit-surface));
 
-  --kit-bg: #f6f6f7;
-  --kit-surface: #ffffff;
-  --kit-surface-2: #eeeef0;
-  --kit-border: #dcdde0;
-  --kit-border-strong: #6e737a;
-  --kit-text: #1f2328;
-  --kit-text-muted: #5a5f66;
+  --kit-bg: #000000;
+  --kit-surface: #0b0b0b;
+  --kit-surface-2: #171717;
+  --kit-border: #2a2a2a;
+  --kit-border-strong: #8a8a8a;
+  --kit-text: #f2f2f2;
+  --kit-text-muted: #ffa028;   /* design: D-010 labels are amber, figures white */
 
-  --kit-ok: #1f7a4a;
-  --kit-ok-soft: #e7f4ed;
-  --kit-warn: #8a5a00;
-  --kit-warn-soft: #fbf1dc;
-  --kit-error: #b42318;
-  --kit-error-soft: #fbe9e7;
+  --kit-ok: #3fd17a;
+  --kit-ok-soft: #0e2a1a;
+  --kit-warn: #ffd23f;
+  --kit-warn-soft: #2e2608;
+  --kit-error: #ff5a52;
+  --kit-error-soft: #33100e;
 
-  --kit-chart-1: #1f2328;   /* design: D-001 monochrome; the one value line is ink */
-  --kit-chart-2: #b85000;
-  --kit-chart-3: #007a5a;
-  --kit-chart-4: #a8578a;
-  --kit-chart-5: #8a6a00;
-  --kit-chart-6: #5a5f66;
+  --kit-chart-1: #ffffff;   /* design: D-010 the one value line is white on the blue plot */
+  --kit-chart-2: #4aa3ff;
+  --kit-chart-3: #3fd17a;
+  --kit-chart-4: #d48ab8;
+  --kit-chart-5: #e6e6e6;
+  --kit-chart-6: #8a8a8a;
 
-  /* Type: Arial first (on every computer, nothing to download). Headings and labels in sentence
-     case ("Totals", not "TOTALS"). */
-  --kit-font: Arial, "Helvetica Neue", Helvetica, "Segoe UI", system-ui, sans-serif;
+  /* Domain colours: the value chart's plot area (src/styles/terminal.css). White on the top colour
+     is 3.4:1, on the bottom one 16.4:1. */
+  --chart-plot-top: #4a8fd4;
+  --chart-plot-bottom: #071a52;
+
+  /* Type: a monospace UI font for the terminal look, on every Windows computer. Headings and labels
+     in sentence case ("Totals", not "TOTALS"). */
+  --kit-font: "Cascadia Mono", Consolas, "Courier New", monospace;
   --kit-font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
   --kit-text-2xs: 0.6875rem;
   --kit-text-xs: 0.75rem;
@@ -76,11 +80,11 @@
   --kit-page-width: 1200px;
   --kit-page-pad: 1.5rem;
 
-  --kit-radius-sm: 4px;
-  --kit-radius: 6px;
-  --kit-radius-lg: 10px;
-  --kit-shadow: 0 1px 2px rgba(20, 20, 30, 0.06), 0 2px 8px rgba(20, 20, 30, 0.06);
-  --kit-backdrop: rgba(10, 10, 20, 0.4);
+  --kit-radius-sm: 2px;
+  --kit-radius: 3px;
+  --kit-radius-lg: 4px;
+  --kit-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.5);
+  --kit-backdrop: rgba(0, 0, 0, 0.6);
   --kit-focus: 0 0 0 2px var(--kit-surface), 0 0 0 4px var(--kit-accent);
   --kit-speed: 140ms;
   --kit-speed-slow: 280ms;
@@ -93,72 +97,4 @@
   --kit-z-tip: 40;
   --kit-z-toast: 50;
   --kit-z-skip: 100;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --kit-gradient-to: #2b2f34;
-    --kit-accent: #e6e6e6;
-  --kit-title: #ededee;
-  --kit-icon: #ededee;
-    --kit-title: #ededee;
-    --kit-icon: #ededee;
-    --kit-accent-hover: color-mix(in srgb, var(--kit-accent) 20%, white);
-    --kit-accent-soft: #2e3034;
-    --kit-on-accent: #1f2328;
-    --kit-bg: #141517;
-    --kit-surface: #1c1d1f;
-    --kit-surface-2: #26282b;
-    --kit-border: #36383c;
-    --kit-border-strong: #8a8f96;
-    --kit-text: #ededee;
-    --kit-text-muted: #a8acb2;
-    --kit-ok: #5cc28c;
-    --kit-ok-soft: #17291f;
-    --kit-warn: #e0b04f;
-    --kit-warn-soft: #2e2512;
-    --kit-error: #f07a6e;
-    --kit-error-soft: #321a18;
-    --kit-chart-1: #e6e6e6;   /* design: D-001 */
-    --kit-chart-2: #f07a3a;
-    --kit-chart-3: #2bb68a;
-    --kit-chart-4: #d48ab8;
-    --kit-chart-5: #e69f00;
-    --kit-chart-6: #b8bec6;
-    --kit-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
-    --kit-focus: 0 0 0 2px var(--kit-surface), 0 0 0 4px var(--kit-accent);
-  }
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --kit-gradient-to: #2b2f34;
-  --kit-accent: #e6e6e6;
-  --kit-title: #ededee;
-  --kit-icon: #ededee;
-  --kit-accent-hover: color-mix(in srgb, var(--kit-accent) 20%, white);
-  --kit-accent-soft: #2e3034;
-  --kit-on-accent: #1f2328;
-  --kit-bg: #141517;
-  --kit-surface: #1c1d1f;
-  --kit-surface-2: #26282b;
-  --kit-border: #36383c;
-  --kit-border-strong: #8a8f96;
-  --kit-text: #ededee;
-  --kit-text-muted: #a8acb2;
-  --kit-ok: #5cc28c;
-  --kit-ok-soft: #17291f;
-  --kit-warn: #e0b04f;
-  --kit-warn-soft: #2e2512;
-  --kit-error: #f07a6e;
-  --kit-error-soft: #321a18;
-  --kit-chart-1: #e6e6e6;   /* design: D-001 */
-  --kit-chart-2: #f07a3a;
-  --kit-chart-3: #2bb68a;
-  --kit-chart-4: #d48ab8;
-  --kit-chart-5: #e69f00;
-  --kit-chart-6: #b8bec6;
-  --kit-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
-  --kit-focus: 0 0 0 2px var(--kit-surface), 0 0 0 4px var(--kit-accent);
 }

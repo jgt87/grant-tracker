@@ -21,7 +21,7 @@ Open http://127.0.0.1:5190. For the built app: `npm run build`, then `npm run pr
 - "View as of" a past date: the tracker as it looked on that day, with later prices left out.
 - Test mode on a past grant (1 Jan 2023, vested 1 Jan 2026). "Use the real grant" switches to
   1 Jan 2027; before that date the figures are an estimate at the latest price.
-- Light and dark theme.
+- One dark terminal-style theme: amber labels, white figures, the chart on a blue plot.
 
 ## Configuration
 Starting values are in `src/data/default-grant.json` (`realGrantDate`, `realGrantPrice`, `grantDate`, `amountEur`,

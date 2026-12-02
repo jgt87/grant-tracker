@@ -17,7 +17,7 @@ Calm, exact, private. Numbers first; nothing shouts, nothing celebrates.
 
 ## Anti-references
 - Generic SaaS styling: decorative gradients, glow, glass, stat-card grids.
-- Trading apps: red and green flashing, tickers, calls to buy or sell.
+- Trading apps: flashing prices, tickers, calls to buy or sell (the terminal look is kept, its noise is not).
 
 ## Design Principles
 1. The value and the change are the first thing on the page.

@@ -1,6 +1,7 @@
 import type { GrantConfig } from "../lib/config";
 import { formatDate, formatEur, formatEurSigned, formatPctSigned } from "../lib/format";
 import { pointTotal, type Timeline } from "../lib/grant";
+import { trendClass } from "../lib/summaryWording";
 
 interface Props {
   timeline: Timeline;
@@ -49,7 +50,13 @@ export function Milestones({ timeline: t, config }: Props) {
                 <td className="kit-num">{r.point ? formatEur(r.point.close) : "—"}</td>
                 <td className="kit-num">{total === null ? "Not yet" : formatEur(total, true)}</td>
                 <td className="kit-num">
-                  {change === null ? "—" : `${formatEurSigned(change)} (${formatPctSigned(change / base)})`}
+                  {change === null ? (
+                    "—"
+                  ) : (
+                    <span className={trendClass(change)}>
+                      {formatEurSigned(change)} ({formatPctSigned(change / base)})
+                    </span>
+                  )}
                 </td>
               </tr>
             );

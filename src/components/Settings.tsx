@@ -14,9 +14,9 @@ type Typed = "amountEur" | "vestYears" | "averageDays" | "symbol";
 type Patch = Partial<Record<keyof GrantConfig, unknown>>;
 
 const REFERENCE_OPTIONS = [
-  { value: "close-before", label: "Last close before the grant date" },
-  { value: "close-on-or-after", label: "First close on or after the grant date" },
-  { value: "average-before", label: "Average of closes before the grant date" },
+  { value: "close-before", label: "Close before grant date" },
+  { value: "close-on-or-after", label: "Close on or after grant date" },
+  { value: "average-before", label: "Average before grant date" },
 ];
 const ROUNDING_OPTIONS = [
   { value: "fractional", label: "Fractional shares" },

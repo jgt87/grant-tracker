@@ -29,7 +29,8 @@ An entry looks like this (indented here, so it is not read as one):
     - Decision: <the solution chosen>
     - Revisit when: <the condition that reopens it>
 
-## D-001 Monochrome palette — active
+## D-001 Monochrome palette — replaced
+- Replaced by: D-010
 - Date: 2026-12-02
 - By: operator
 - Rule: ui:palette — follows
@@ -94,3 +95,10 @@ An entry looks like this (indented here, so it is not read as one):
 - Intent: The share count of the real grant does not depend on a price query, as the grant price is a given.
 - Decision: `realGrantPrice` in `src/data/default-grant.json` (null until known). On the real grant date it replaces the price rule (D-004) and marks the price final; the price history is then needed only from the grant date on. It has no field on the page.
 - Revisit when: the grant letter states a price; enter that one, not the close.
+
+## D-010 One dark terminal theme, no theme switch — active
+- Date: 2026-12-02
+- By: operator
+- Intent: The tracker looks like a financial market terminal: black screen, amber labels, white figures, a price chart on a blue plot.
+- Decision: One palette in `src/styles/kit/tokens.css` (`color-scheme: dark`, no light theme, no ThemeToggle): black and near-black surfaces, amber (`#ffa028`) labels, titles and actions, white figures, a monospace UI font. Gain and loss are green and red, always with a sign, an arrow and a word. The value chart has a blue gradient plot (`--chart-plot-bottom` `#071a52` to `--chart-plot-top` `#4a8fd4`, `src/styles/terminal.css`) under a white line, with no area fill. This app is an exception to the operator's monochrome default.
+- Revisit when: the operator wants a light theme back.

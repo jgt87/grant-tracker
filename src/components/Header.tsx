@@ -1,7 +1,6 @@
 import { REAL_GRANT_DATE, type GrantConfig } from "../lib/config";
 import { formatDate } from "../lib/format";
 import { Icon } from "../styles/kit/react/Icon";
-import { ThemeToggle } from "../styles/kit/react/ThemeToggle";
 
 interface Props {
   config: GrantConfig;
@@ -10,7 +9,7 @@ interface Props {
   onRefresh: () => void;
 }
 
-/** The kit's page header: title, grant dates, test and view-date marks, refresh and theme. */
+/** The kit's page header: title, grant dates, test and view-date marks, and refresh. One theme, no switch (D-010). */
 export function Header({ config, vestDate, loading, onRefresh }: Props) {
   return (
     <header className="kit-header">
@@ -35,7 +34,6 @@ export function Header({ config, vestDate, loading, onRefresh }: Props) {
             <Icon name="refresh-cw" />
             {loading ? "Loading prices" : "Refresh prices"}
           </button>
-          <ThemeToggle />
         </div>
       </div>
     </header>

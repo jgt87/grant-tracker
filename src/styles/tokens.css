@@ -7,9 +7,8 @@
  * Domain colours (charts, data series) are added by the project when it needs them,
  * in their own token group, never on chrome.
  */
-:root { color-scheme: light dark; }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
+/* One dark theme, no switch (D-010): the system colours below resolve to their dark values. */
+:root { color-scheme: dark; }
 
 :root {
   /* surfaces */

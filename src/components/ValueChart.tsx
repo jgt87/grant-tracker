@@ -17,7 +17,8 @@ export function ValueChart({ timeline: t, config }: Props) {
     return {
       labels,
       series: [{ name: "", values }],
-      area: true,
+      // No fill under the line: the plot area has its own blue gradient (terminal.css, D-010).
+      area: false,
       targets: t.grantedValue > 0 ? [{ value: t.grantedValue, label: "Granted" }] : [],
       format: (v: number | null) => (v === null ? "Not yet" : formatEur(v, true)),
       empty: "No prices for this period yet.",
