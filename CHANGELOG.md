@@ -32,5 +32,5 @@ versions follow [SemVer](https://semver.org/).
 - Optional dividends paid during vesting, added to the value.
 - "View as of" a past date, and a test grant on past prices (1 Jan 2023) with a button for the real grant (1 Jan 2027).
 - Pending-grant view: an estimate at the latest price and a count of days until the grant.
-- Screen built from the shared UI kit, with light and dark theme.
+- Screen built from the shared UI kit.
 - Tests on real ASML closes from October 2022 to November 2026.
