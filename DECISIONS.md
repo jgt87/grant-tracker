@@ -161,5 +161,5 @@ An entry looks like this (indented here, so it is not read as one):
 - Date: 2026-12-02
 - By: operator
 - Intent: Once the real grant exists, the page opens on it without a click.
-- Decision: A browser with no saved settings starts on the test grant before `realGrantDate` (1 Jan 2027) and on the real grant from that day on (`startConfig` in `config.ts`, used by `loadConfig` with the local date). Saved settings always win: settings are saved after the first change, so a browser where the settings were changed keeps its grant until the toggle is used.
-- Revisit when: the operator wants every browser moved to the real grant once, saved settings included.
+- Decision: A browser with no saved settings starts on the test grant before `realGrantDate` (1 Jan 2027) and on the real grant from that day on (`startConfig` in `config.ts`, used by `loadConfig` with the local date). Once per browser, on the first load on or after that date, saved test settings also move to the real grant (`moveToRealGrantOnce`): the other settings stay, the test date is kept for the toggle, and the day is stored under `grant-tracker:real-grant-day-done`. A test grant picked after that stays. Saved settings that fail to decode are left as they are.
+- Revisit when: the operator wants the move again, for a later grant.

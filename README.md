@@ -20,8 +20,8 @@ Open http://127.0.0.1:5190. For the built app: `npm run build`, then `npm run pr
 - Optional dividends paid during vesting, added to the value.
 - "View as of" a past date: the tracker as it looked on that day, with later prices left out.
 - "Reset to defaults" in the settings, shown once a setting differs from the defaults of the grant in use.
-- Test mode on a past grant (1 Jan 2023, vested 1 Jan 2026) until 1 Jan 2027; from that day a browser
-  without saved settings opens on the real grant. The toggle at the top right switches between the
+- Test mode on a past grant (1 Jan 2023, vested 1 Jan 2026) until 1 Jan 2027; from that day the page opens
+  on the real grant, once also in a browser with saved test settings. The toggle at the top right switches between the
   test grant and the real grant of 1 Jan 2027; before that date the figures are an estimate at the latest price.
 - Prices load on start and again once the 6-hour cache is old; there is no refresh button.
 - One dark terminal-style theme: grey labels, white figures, numbers in Dutch format, and the chart as a white line with blue (gain) and red (loss) fills from the granted value and a dotted line at each quarterly close.

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePrices } from "../hooks/usePrices";
-import { fixedPriceFor, loadConfig, persistTestDate, saveConfig, type GrantConfig } from "../lib/config";
+import { fixedPriceFor, loadConfig, moveToRealGrantOnce, persistTestDate, saveConfig, type GrantConfig } from "../lib/config";
 import { localToday } from "../lib/dates";
 import { buildTimeline, priceWindow } from "../lib/grant";
 import { Header } from "./Header";
@@ -11,7 +11,8 @@ import { Summary } from "./Summary";
 import { ValueChart } from "./ValueChart";
 
 export function App() {
-  const [config, setConfig] = useState<GrantConfig>(() => loadConfig());
+  // On the first load from the real grant date, saved test settings move to the real grant once (D-018).
+  const [config, setConfig] = useState<GrantConfig>(() => moveToRealGrantOnce(localToday()) ?? loadConfig());
   const today = localToday();
   // Saved only after a change: a stored value that failed to decode stays as it is (shared code rules, Persistence).
   const loaded = useRef(config);

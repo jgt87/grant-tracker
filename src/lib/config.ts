@@ -174,6 +174,39 @@ export function testGrantConfig(config: GrantConfig, storedDate: string | null):
   return { ...config, grantDate: storedDate ?? DEFAULT_CONFIG.grantDate, asOf: "" };
 }
 
+/** Set once the one-time move to the real grant ran in this browser (D-018); holds the day it ran. */
+const REAL_DAY_KEY = "grant-tracker:real-grant-day-done";
+
+/**
+ * The one-time move to the real grant (D-018): on the first load on or after the real grant date,
+ * saved test settings become the real grant's, with the other settings and the test date kept (so
+ * the toggle goes back to it). Runs once per browser. Saved settings that fail to decode are left
+ * as they are and the move is tried again on the next load. Returns the moved settings, else null.
+ */
+export function moveToRealGrantOnce(today: string, storage: Pick<Storage, "getItem" | "setItem"> | null = safeStorage()): GrantConfig | null {
+  if (!storage || today < REAL_GRANT_DATE) return null;
+  try {
+    if (storage.getItem(REAL_DAY_KEY)) return null;
+    const text = storage.getItem(STORAGE_KEY);
+    let saved: GrantConfig | null = null;
+    if (text) {
+      try {
+        saved = normalizeConfig(upgradeConfig(JSON.parse(text)), DEFAULT_CONFIG);
+      } catch {
+        return null;
+      }
+    }
+    storage.setItem(REAL_DAY_KEY, today);
+    if (!saved || saved.grantDate === REAL_GRANT_DATE) return null;
+    persistTestDate(saved.grantDate, storage);
+    const moved = realGrantConfig(saved);
+    saveConfig(moved, storage);
+    return moved;
+  } catch {
+    return null;
+  }
+}
+
 export function safeStorage(): Storage | null {
   try {
     return typeof localStorage === "undefined" ? null : localStorage;

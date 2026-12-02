@@ -8,6 +8,7 @@ import {
   isDefaultConfig,
   getStoredTestDate,
   loadConfig,
+  moveToRealGrantOnce,
   normalizeConfig,
   persistTestDate,
   realGrantConfig,
@@ -37,6 +38,46 @@ describe("defaults of the grant in use", () => {
     expect(isDefaultConfig({ ...DEFAULT_CONFIG, includeDividends: true })).toBe(false);
     expect(isDefaultConfig({ ...real, amountEur: 25000 })).toBe(false);
     expect(isDefaultConfig({ ...real, asOf: "2026-06-01" })).toBe(false);
+  });
+});
+
+describe("one-time move to the real grant", () => {
+  const savedTest = JSON.stringify({ codec: 2, ...DEFAULT_CONFIG, grantDate: "2024-07-15", amountEur: 25000 });
+
+  it("does nothing before the real grant date", () => {
+    const s = memoryStorage();
+    s.map.set("grant-tracker:config", savedTest);
+    expect(moveToRealGrantOnce("2026-12-31", s)).toBeNull();
+    expect(s.map.has("grant-tracker:real-grant-day-done")).toBe(false);
+  });
+
+  it("moves saved test settings once, keeping the other settings and the test date", () => {
+    const s = memoryStorage();
+    s.map.set("grant-tracker:config", savedTest);
+    const moved = moveToRealGrantOnce("2027-01-02", s)!;
+    expect(moved.grantDate).toBe(REAL_GRANT_DATE);
+    expect(moved.amountEur).toBe(25000);
+    expect(loadConfig(s, "2027-01-02").grantDate).toBe(REAL_GRANT_DATE);
+    expect(getStoredTestDate(s)).toBe("2024-07-15");
+    // A later choice of the test grant stays: the move ran once.
+    saveConfig(testGrantConfig(moved, getStoredTestDate(s)), s);
+    expect(moveToRealGrantOnce("2027-01-03", s)).toBeNull();
+    expect(loadConfig(s, "2027-01-03").grantDate).toBe("2024-07-15");
+  });
+
+  it("only marks the move when nothing is saved or the real grant is already in use", () => {
+    const empty = memoryStorage();
+    expect(moveToRealGrantOnce("2027-01-01", empty)).toBeNull();
+    expect(empty.map.get("grant-tracker:real-grant-day-done")).toBe("2027-01-01");
+    expect(empty.map.has("grant-tracker:config")).toBe(false);
+  });
+
+  it("leaves saved settings that fail to decode, and tries again next time", () => {
+    const s = memoryStorage();
+    s.map.set("grant-tracker:config", "{nope");
+    expect(moveToRealGrantOnce("2027-01-01", s)).toBeNull();
+    expect(s.map.get("grant-tracker:config")).toBe("{nope");
+    expect(s.map.has("grant-tracker:real-grant-day-done")).toBe(false);
   });
 });
 
