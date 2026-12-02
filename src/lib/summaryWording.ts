@@ -7,7 +7,7 @@ export interface SummaryWording {
   gainWord: string;
   /** The direction for the kit's trend mark. */
   trend: "up" | "down" | "flat";
-  /** The kit's trend classes: direction and, for a gain or a loss, its colour (D-010). */
+  /** The kit's trend classes: direction and, for a gain or a loss, its colour (D-011). */
   trendClass: string;
   phaseLabel: string;
   phaseValue: string;

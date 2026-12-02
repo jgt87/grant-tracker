@@ -17,8 +17,8 @@ export function ValueChart({ timeline: t, config }: Props) {
     return {
       labels,
       series: [{ name: "", values }],
-      // No fill under the line: the plot area has its own blue gradient (terminal.css, D-010).
-      area: false,
+      // The fill under the line takes the blue gradient below (terminal.css, D-011).
+      area: true,
       targets: t.grantedValue > 0 ? [{ value: t.grantedValue, label: "Granted" }] : [],
       format: (v: number | null) => (v === null ? "Not yet" : formatEur(v, true)),
       empty: "No prices for this period yet.",
@@ -39,5 +39,24 @@ export function ValueChart({ timeline: t, config }: Props) {
     first && last
       ? `Grant value per trading day from ${formatDate(first.date)} to ${formatDate(last.date)}; the milestones table lists the key values.`
       : "Grant value per trading day";
-  return <Chart kind="line" data={data} label={label} height={300} />;
+  return (
+    <div className="grant-chart">
+      <AreaFill />
+      <Chart kind="line" data={data} label={label} height={300} />
+    </div>
+  );
+}
+
+/** The gradient under the value line: light blue at the top of the fill, dark blue at the baseline. */
+function AreaFill() {
+  return (
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: "absolute" }}>
+      <defs>
+        <linearGradient id="grant-area-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" style={{ stopColor: "var(--chart-area-top)" }} />
+          <stop offset="100%" style={{ stopColor: "var(--chart-area-bottom)" }} />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
 }

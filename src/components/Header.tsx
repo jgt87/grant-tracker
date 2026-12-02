@@ -9,7 +9,7 @@ interface Props {
   onRefresh: () => void;
 }
 
-/** The kit's page header: title, grant dates, test and view-date marks, and refresh. One theme, no switch (D-010). */
+/** The kit's page header: title, grant dates, test and view-date marks, and refresh. One theme, no switch (D-011). */
 export function Header({ config, vestDate, loading, onRefresh }: Props) {
   return (
     <header className="kit-header">

@@ -96,9 +96,17 @@ An entry looks like this (indented here, so it is not read as one):
 - Decision: `realGrantPrice` in `src/data/default-grant.json` (null until known). On the real grant date it replaces the price rule (D-004) and marks the price final; the price history is then needed only from the grant date on. It has no field on the page.
 - Revisit when: the grant letter states a price; enter that one, not the close.
 
-## D-010 One dark terminal theme, no theme switch — active
+## D-010 One dark terminal theme, no theme switch — replaced
+- Replaced by: D-011 (the chart part; the rest is unchanged in D-011)
 - Date: 2026-12-02
 - By: operator
 - Intent: The tracker looks like a financial market terminal: black screen, amber labels, white figures, a price chart on a blue plot.
 - Decision: One palette in `src/styles/kit/tokens.css` (`color-scheme: dark`, no light theme, no ThemeToggle): black and near-black surfaces, amber (`#ffa028`) labels, titles and actions, white figures, a monospace UI font. Gain and loss are green and red, always with a sign, an arrow and a word. The value chart has a blue gradient plot (`--chart-plot-bottom` `#071a52` to `--chart-plot-top` `#4a8fd4`, `src/styles/terminal.css`) under a white line, with no area fill. This app is an exception to the operator's monochrome default.
 - Revisit when: the operator wants a light theme back.
+
+## D-011 Terminal theme with a blue fill under the value line — active
+- Date: 2026-12-02
+- By: operator
+- Intent: The tracker looks like a financial market terminal, and its chart like the terminal's line chart: black above the line, blue below it.
+- Decision: As D-010 for the page: one palette in `src/styles/kit/tokens.css` (`color-scheme: dark`, no light theme, no ThemeToggle), black surfaces, amber labels, titles and actions, white figures, a monospace font, green gain and red loss with sign, arrow and word. The value chart: plot background black; the area under the white line is a gradient from `--chart-area-top` `#2f6fd0` at the top of the fill to `--chart-area-bottom` `#0a1a6b` at the baseline, at 80 % so the dashed "Granted" line, which the kit draws first, shows through (`src/styles/terminal.css`, `#grant-area-fill` in `ValueChart.tsx`). An exception to the operator's monochrome default.
+- Revisit when: the operator wants a light theme back, or the kit draws reference lines over the fill.

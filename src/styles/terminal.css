@@ -1,13 +1,11 @@
-/* Terminal look on top of the shared kit (D-010). Values from tokens only. */
+/* Terminal look on top of the shared kit (D-011). Values from tokens only. */
 
-/* The value chart's plot area: dark blue at the bottom, light blue at the top, under the white line.
-   The kit's line chart draws its plot inside fixed padding (top 12, right 16, bottom 28, left 44 px,
-   kit-charts.js line()); the gradient covers that area only, so the axis labels stay on black. */
-.kit-chart__svg {
-  background: linear-gradient(to top, var(--chart-plot-bottom), var(--chart-plot-top)) no-repeat;
-  background-position: 44px 12px;
-  background-size: calc(100% - 60px) calc(100% - 40px);
-}
+/* The value chart: the area under the white line is filled with a blue gradient, light blue at the
+   top of the fill and dark blue at the baseline; above the line the plot stays black. The kit draws
+   that area as .kit-chart__area with its own fading series colour; this fill replaces it with the
+   gradient #grant-area-fill, defined once in ValueChart.tsx (a CSS fill wins over the attribute). */
+/* The kit draws the "Granted" reference line before the fill; at 80 % the dashed line shows through. */
+.grant-chart .kit-chart__area { fill: url(#grant-area-fill); fill-opacity: 0.8; }
 
 /* The monospace figures are wider: on a narrow screen the milestones table uses the small text size
    and its cells wrap, so the table fits and no figure is cut by the edge of its box. */

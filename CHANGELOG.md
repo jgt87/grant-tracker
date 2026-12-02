@@ -7,7 +7,7 @@ versions follow [SemVer](https://semver.org/).
 
 ### Changed
 - One dark terminal theme: black screen, amber labels, white figures, monospace font; the light/dark switch is gone.
-- The value chart is a white line on a blue plot, dark at the bottom and light at the top.
+- The value chart is a white line on black, with a blue fill under the line: light blue at the top, dark blue at the baseline.
 - Gain and loss show in green and red, next to their sign, arrow and word.
 - Fractional shares are the default share count; settings saved with the old whole-share default move to fractional shares.
 

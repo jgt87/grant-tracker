@@ -1,5 +1,5 @@
 /*
-  UI kit tokens for this project: one dark terminal palette (D-010), no light theme and no theme
+  UI kit tokens for this project: one dark terminal palette (D-011), no light theme and no theme
   switch. Black surfaces, amber labels and actions, white figures, green and red only for gain and
   loss (always with a sign and a word). Restyle by changing these values only; the components in
   kit.css follow. Built from the kit's neutral tokens; only the colour values and the UI font differ.
@@ -30,7 +30,7 @@
   --kit-border: #2a2a2a;
   --kit-border-strong: #8a8a8a;
   --kit-text: #f2f2f2;
-  --kit-text-muted: #ffa028;   /* design: D-010 labels are amber, figures white */
+  --kit-text-muted: #ffa028;   /* design: D-011 labels are amber, figures white */
 
   --kit-ok: #3fd17a;
   --kit-ok-soft: #0e2a1a;
@@ -39,17 +39,17 @@
   --kit-error: #ff5a52;
   --kit-error-soft: #33100e;
 
-  --kit-chart-1: #ffffff;   /* design: D-010 the one value line is white on the blue plot */
+  --kit-chart-1: #ffffff;   /* design: D-011 the one value line is white over the blue fill */
   --kit-chart-2: #4aa3ff;
   --kit-chart-3: #3fd17a;
   --kit-chart-4: #d48ab8;
   --kit-chart-5: #e6e6e6;
   --kit-chart-6: #8a8a8a;
 
-  /* Domain colours: the value chart's plot area (src/styles/terminal.css). White on the top colour
-     is 3.4:1, on the bottom one 16.4:1. */
-  --chart-plot-top: #4a8fd4;
-  --chart-plot-bottom: #071a52;
+  /* Domain colours: the fill under the value line (src/styles/terminal.css), after a market
+     terminal's line chart. White on the top colour is 4.9:1, on the bottom one 15.3:1. */
+  --chart-area-top: #2f6fd0;
+  --chart-area-bottom: #0a1a6b;
 
   /* Type: a monospace UI font for the terminal look, on every Windows computer. Headings and labels
      in sentence case ("Totals", not "TOTALS"). */
