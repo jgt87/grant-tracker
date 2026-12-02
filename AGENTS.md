@@ -46,6 +46,7 @@ Each line: rule — reason (incident, YYYY-MM-DD). Append, don't rewrite.
 - Preview runs on 5191, not 4190 — browsers block 4190 (bad-ports check, 2026-12-02).
 - The kit's `.kit-form` is itself a column grid; put fields straight in it — a `kit-grid` inside it stays one narrow column (2026-12-02).
 - The Yahoo answer can repeat the running day; `parseChart` keeps the last close per date — else the latest day counts twice (2026-12-02).
+- `amountEur` holds the grant value in the share's own currency, not always euros; the key name stays for saved settings — D-022 (2026-12-02).
 - A deployed build needs a price route of its own; the Vite proxy exists only in dev and preview — the Vercel site showed "No prices for this period yet" (2026-12-02).
 
 ## House rules

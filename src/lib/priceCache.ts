@@ -1,4 +1,4 @@
-import type { PriceSeries } from "./prices";
+import { SERIES_CODEC, type PriceSeries } from "./prices";
 
 /** Prices are refetched when the cache is older than this. */
 export const MAX_AGE_MS = 6 * 60 * 60 * 1000;
@@ -36,8 +36,11 @@ export function saveCached(series: PriceSeries, storage: Pick<Storage, "setItem"
   }
 }
 
-/** True when the cache covers `from` and is newer than MAX_AGE_MS. */
+/**
+ * True when the cache covers `from`, is newer than MAX_AGE_MS and has the current read format (a
+ * series cached before names were kept is downloaded again, D-022). It stays on screen meanwhile.
+ */
 export function isFresh(series: PriceSeries, from: string, now: number = Date.now()): boolean {
   const age = now - Date.parse(series.fetchedAt);
-  return series.from <= from && Number.isFinite(age) && age >= 0 && age < MAX_AGE_MS;
+  return series.codec === SERIES_CODEC && series.from <= from && Number.isFinite(age) && age >= 0 && age < MAX_AGE_MS;
 }

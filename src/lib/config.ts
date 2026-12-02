@@ -7,7 +7,10 @@ export type Rounding = "floor" | "fractional";
 export interface GrantConfig {
   /** Ticker at the price source, e.g. ASML.AS (Euronext Amsterdam, EUR). */
   symbol: string;
-  /** Grant value in euros, converted to a share count at the reference price. */
+  /**
+   * Grant value in the share's own currency (D-022), converted to a share count at the reference
+   * price. The key keeps its first name, so settings saved in browsers still load.
+   */
   amountEur: number;
   /** Grant date, YYYY-MM-DD. */
   grantDate: string;

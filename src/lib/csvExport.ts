@@ -14,16 +14,19 @@ export interface CsvExport {
   rows: Record<string, string>[];
 }
 
-const COLUMNS = [
-  { key: "date", label: "Date" },
-  { key: "close", label: "Close (EUR)" },
-  { key: "shares", label: "Shares" },
-  { key: "value", label: "Value (EUR)" },
-  { key: "dividends", label: "Dividends since grant (EUR)" },
-  { key: "total", label: "Total (EUR)" },
-  { key: "change", label: "Change vs granted value (EUR)" },
-  { key: "changePct", label: "Change vs granted value (%)" },
-];
+/** The columns; amounts carry the share's currency code in their label (D-022). */
+function columns(currency: string) {
+  return [
+    { key: "date", label: "Date" },
+    { key: "close", label: `Close (${currency})` },
+    { key: "shares", label: "Shares" },
+    { key: "value", label: `Value (${currency})` },
+    { key: "dividends", label: `Dividends since grant (${currency})` },
+    { key: "total", label: `Total (${currency})` },
+    { key: "change", label: `Change vs granted value (${currency})` },
+    { key: "changePct", label: "Change vs granted value (%)" },
+  ];
+}
 
 const formats = new Map<number, Intl.NumberFormat>();
 /** A number with a decimal comma and `digits` decimals, no grouping: "48059,12", "-259,00". */
@@ -44,7 +47,7 @@ function fileName(config: GrantConfig, last: string): string {
 }
 
 /** The export of a timeline, or null when it has no closes yet (a grant still ahead). */
-export function csvExport(t: Timeline, config: GrantConfig): CsvExport | null {
+export function csvExport(t: Timeline, config: GrantConfig, currency: string): CsvExport | null {
   const last = t.points[t.points.length - 1];
   if (!last) return null;
   const base = t.grantedValue;
@@ -61,5 +64,5 @@ export function csvExport(t: Timeline, config: GrantConfig): CsvExport | null {
       changePct: base > 0 ? csvNumber(((total - base) / base) * 100, 2) : "",
     };
   });
-  return { fileName: fileName(config, last.date), columns: COLUMNS, rows };
+  return { fileName: fileName(config, last.date), columns: columns(currency), rows };
 }

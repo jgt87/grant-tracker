@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { defaultsFor, isDefaultConfig, normalizeConfig, type GrantConfig } from "../lib/config";
+import { amountLabel, symbolHelp, type Instrument } from "../lib/instrument";
 import { Switch } from "../styles/kit/react/Switch";
 import { DateField, SelectField, TextField } from "./fields";
 
 interface Props {
   config: GrantConfig;
+  instrument: Instrument;
   onChange: (next: GrantConfig) => void;
   today: string;
 }
@@ -23,7 +25,7 @@ const ROUNDING_OPTIONS = [
 ];
 
 /** The grant's settings, in the shared kit's form parts. */
-export function Settings({ config, onChange, today }: Props) {
+export function Settings({ config, instrument, onChange, today }: Props) {
   // Typed fields keep their text until they lose focus, so a half-typed value is not reset.
   const [draft, setDraft] = useState<Record<Typed, string>>(() => texts(config));
   useEffect(() => setDraft(texts(config)), [config]);
@@ -45,9 +47,9 @@ export function Settings({ config, onChange, today }: Props) {
     <div className="kit-stack">
       <div className="kit-form">
         <DateField id="f-grantDate" label="Grant date" value={config.grantDate} onChange={(v) => set({ grantDate: v })} />
-        {typed("amountEur", "Grant value in euros")}
+        {typed("amountEur", amountLabel(instrument))}
         {typed("vestYears", "Years to vest")}
-        {typed("symbol", "Share symbol", "ASML.AS is ASML on Euronext Amsterdam, in euros.")}
+        {typed("symbol", "Share symbol", symbolHelp(instrument))}
         <SelectField
           id="f-referencePrice"
           label="Price for the share count"

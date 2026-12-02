@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { MAX_AGE_MS, isFresh, loadCached, saveCached } from "./priceCache";
-import type { PriceSeries } from "./prices";
+import { SERIES_CODEC, type PriceSeries } from "./prices";
 
 const series: PriceSeries = {
   symbol: "TEST.AS",
   currency: "EUR",
+  codec: SERIES_CODEC,
   prices: [{ date: "2024-01-02", close: 100 }],
   dividends: [],
   from: "2023-11-01",
@@ -30,5 +31,11 @@ describe("price cache", () => {
     expect(isFresh(series, "2023-12-01", fetched + 1000)).toBe(true);
     expect(isFresh(series, "2023-10-01", fetched + 1000)).toBe(false);
     expect(isFresh(series, "2023-12-01", fetched + MAX_AGE_MS + 1)).toBe(false);
+  });
+
+  it("is old when it was cached before names were kept, so the name loads", () => {
+    const fetched = Date.parse(series.fetchedAt);
+    const { codec: _codec, ...older } = series;
+    expect(isFresh(older, "2023-12-01", fetched + 1000)).toBe(false);
   });
 });

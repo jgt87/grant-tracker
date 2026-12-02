@@ -3,6 +3,7 @@ import { usePrices } from "../hooks/usePrices";
 import { fixedPriceFor, loadConfig, moveToRealGrantOnce, persistTestDate, saveConfig, type GrantConfig } from "../lib/config";
 import { localToday } from "../lib/dates";
 import { buildTimeline, priceWindow } from "../lib/grant";
+import { instrumentOf, tabTitle } from "../lib/instrument";
 import { ExportButton } from "./ExportButton";
 import { Header } from "./Header";
 import { Milestones } from "./Milestones";
@@ -28,24 +29,29 @@ export function App() {
   const range = priceWindow(config, today, fixedPrice);
   const { series, loading, error } = usePrices(config.symbol, range.from, range.to);
   const timeline = useMemo(() => buildTimeline(config, series, today, fixedPrice), [config, series, today, fixedPrice]);
+  // Name, exchange and currency of the symbol entered: every text and amount follows it (D-022).
+  const instrument = useMemo(() => instrumentOf(config.symbol, series), [config.symbol, series]);
+  useEffect(() => {
+    document.title = tabTitle(instrument);
+  }, [instrument]);
 
   return (
     <>
       <a className="kit-skip" href="#main">
         Skip to content
       </a>
-      <Header config={config} vestDate={timeline.vestDate} onChange={setConfig} />
+      <Header config={config} instrument={instrument} vestDate={timeline.vestDate} onChange={setConfig} />
       <main id="main" className="kit-container kit-stack">
         <PriceNotice error={error} series={series} />
-        <Summary timeline={timeline} config={config} loading={loading && !series} />
-        <Panel id="chart" title="Value of the grant" action={<ExportButton timeline={timeline} config={config} />}>
-          <ValueChart timeline={timeline} config={config} />
+        <Summary timeline={timeline} config={config} currency={instrument.currency} loading={loading && !series} />
+        <Panel id="chart" title="Value of the grant" action={<ExportButton timeline={timeline} config={config} currency={instrument.currency} />}>
+          <ValueChart timeline={timeline} config={config} currency={instrument.currency} />
         </Panel>
         <Panel id="milestones" title="Milestones">
-          <Milestones timeline={timeline} config={config} />
+          <Milestones timeline={timeline} config={config} currency={instrument.currency} />
         </Panel>
         <Panel id="settings" title="Grant settings">
-          <Settings config={config} onChange={setConfig} today={today} />
+          <Settings config={config} instrument={instrument} onChange={setConfig} today={today} />
         </Panel>
         <PriceSource series={series} />
       </main>

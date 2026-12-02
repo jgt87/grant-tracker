@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { valueChartData } from "../lib/chartData";
 import type { GrantConfig } from "../lib/config";
-import { formatDate, formatEur } from "../lib/format";
+import { formatDate, formatMoney } from "../lib/format";
 import type { Timeline } from "../lib/grant";
 import { Chart } from "../styles/kit/react/Chart";
 import { GrantBands } from "./GrantBands";
@@ -9,10 +9,11 @@ import { GrantBands } from "./GrantBands";
 interface Props {
   timeline: Timeline;
   config: GrantConfig;
+  currency: string;
 }
 
 /** The grant's value per trading day, on the shared kit's line chart, with the grant value as a reference line. */
-export function ValueChart({ timeline: t, config }: Props) {
+export function ValueChart({ timeline: t, config, currency }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const { data, quarters } = useMemo(() => {
     const { labels, values, quarterCloses } = valueChartData(t, config.includeDividends);
@@ -24,12 +25,12 @@ export function ValueChart({ timeline: t, config }: Props) {
       area: false,
       // The line only: its label is hidden (terminal.css, D-015); GrantBands reads the line's y.
       targets: t.grantedValue > 0 ? [{ value: t.grantedValue, label: "Granted" }] : [],
-      format: (v: number | null) => (v === null ? "Not yet" : formatEur(v, true)),
+      format: (v: number | null) => (v === null ? "Not yet" : formatMoney(v, currency, true)),
       empty: "No prices for this period yet.",
     };
     // The kit spaces the days evenly over the plot width, so a day's x is its share of the span.
     return { data: chart, quarters: quarterCloses.map((i) => (i / span) * 100) };
-  }, [t, config.includeDividends]);
+  }, [t, config.includeDividends, currency]);
 
   if (t.phase === "pending") {
     return (

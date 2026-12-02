@@ -1,5 +1,5 @@
 import type { GrantConfig } from "../lib/config";
-import { formatDate, formatEur, formatEurSigned, formatPctSigned, formatShares } from "../lib/format";
+import { formatDate, formatMoney, formatMoneySigned, formatPctSigned, formatShares } from "../lib/format";
 import type { Reference, Timeline } from "../lib/grant";
 import { summaryWording, type SummaryWording } from "../lib/summaryWording";
 import { Loading } from "../styles/kit/react/Loading";
@@ -7,59 +7,61 @@ import { Loading } from "../styles/kit/react/Loading";
 interface Props {
   timeline: Timeline;
   config: GrantConfig;
+  /** The share's currency; the grant amount is in the same currency (D-022). */
+  currency: string;
   loading: boolean;
 }
 
 /** The key figures, in the shared kit's figure row. */
-export function Summary({ timeline: t, config, loading }: Props) {
+export function Summary({ timeline: t, config, currency, loading }: Props) {
   const words = summaryWording(t);
   return (
     <section className="kit-panel" aria-label="Summary">
       <div className="kit-figures">
-        <ValueFigure t={t} words={words} loading={loading} />
-        <ChangeFigure t={t} words={words} amountEur={config.amountEur} />
-        <SharesFigure shares={t.shares} reference={t.reference} />
+        <ValueFigure t={t} words={words} currency={currency} loading={loading} />
+        <ChangeFigure t={t} words={words} currency={currency} amount={config.amountEur} />
+        <SharesFigure shares={t.shares} reference={t.reference} currency={currency} />
         <PhaseFigure t={t} words={words} />
       </div>
     </section>
   );
 }
 
-function ValueFigure({ t, words, loading }: { t: Timeline; words: SummaryWording; loading: boolean }) {
+function ValueFigure({ t, words, currency, loading }: { t: Timeline; words: SummaryWording; currency: string; loading: boolean }) {
   const fallback = loading ? <Loading text="Loading prices" /> : "No prices";
   return (
     <div>
       <div className="kit-figure__label">{words.valueLabel}</div>
-      <div className="kit-figure__value">{t.total === null ? fallback : formatEur(t.total, true)}</div>
+      <div className="kit-figure__value">{t.total === null ? fallback : formatMoney(t.total, currency, true)}</div>
       {t.latest && (
         <div className="kit-figure__note">
-          {formatShares(t.shares)} × {formatEur(t.latest.close)} on {formatDate(t.latest.date)}
+          {formatShares(t.shares)} × {formatMoney(t.latest.close, currency)} on {formatDate(t.latest.date)}
         </div>
       )}
     </div>
   );
 }
 
-function ChangeFigure({ t, words, amountEur }: { t: Timeline; words: SummaryWording; amountEur: number }) {
+function ChangeFigure({ t, words, currency, amount }: { t: Timeline; words: SummaryWording; currency: string; amount: number }) {
   return (
     <div>
       <div className="kit-figure__label">Change since grant</div>
-      <div className="kit-figure__value">{t.gainEur === null ? "—" : formatEurSigned(t.gainEur)}</div>
+      <div className="kit-figure__value">{t.gainEur === null ? "—" : formatMoneySigned(t.gainEur, currency)}</div>
       {t.gainPct !== null && (
         <span className={words.trendClass}>
-          {formatPctSigned(t.gainPct)} on {formatEur(t.grantedValue, true)} {words.gainWord}
+          {formatPctSigned(t.gainPct)} on {formatMoney(t.grantedValue, currency, true)} {words.gainWord}
         </span>
       )}
-      {t.reference && amountEur - t.grantedValue >= 1 && (
+      {t.reference && amount - t.grantedValue >= 1 && (
         <div className="kit-figure__note">
-          {formatEur(amountEur - t.grantedValue, true)} of the {formatEur(amountEur, true)} buys no whole share
+          {formatMoney(amount - t.grantedValue, currency, true)} of the {formatMoney(amount, currency, true)} buys no whole share
         </div>
       )}
     </div>
   );
 }
 
-function SharesFigure({ shares, reference }: { shares: number; reference: Reference | null }) {
+function SharesFigure({ shares, reference, currency }: { shares: number; reference: Reference | null; currency: string }) {
   if (!reference) {
     return (
       <div>
@@ -78,7 +80,7 @@ function SharesFigure({ shares, reference }: { shares: number; reference: Refere
       <div className="kit-figure__label">Shares</div>
       <div className="kit-figure__value">{formatShares(shares)}</div>
       <div className="kit-figure__note">
-        at {formatEur(reference.price)}, {source}
+        at {formatMoney(reference.price, currency)}, {source}
         {reference.estimate ? " (estimate)" : ""}
       </div>
     </div>

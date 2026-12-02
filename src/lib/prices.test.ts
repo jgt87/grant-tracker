@@ -29,6 +29,24 @@ describe("parseChart", () => {
     expect(s.from).toBe("2024-01-01");
   });
 
+  it("reads the name and the exchange as plain, short text", () => {
+    const meta = { ...answer.chart.result[0].meta, longName: "Test  Holding\u0007 N.V.", fullExchangeName: "Amsterdam" };
+    const s = parseChart({ chart: { result: [{ ...answer.chart.result[0], meta }] } }, "2024-01-01", "t");
+    expect(s.name).toBe("Test Holding N.V.");
+    expect(s.exchange).toBe("Amsterdam");
+    const long = { ...meta, longName: undefined, shortName: "X".repeat(200) };
+    expect(parseChart({ chart: { result: [{ ...answer.chart.result[0], meta: long }] } }, "2024-01-01", "t").name).toHaveLength(80);
+    expect(parseChart(answer, "2024-01-01", "t").name).toBeUndefined();
+  });
+
+  it("turns prices quoted in pence into pounds", () => {
+    const meta = { ...answer.chart.result[0].meta, currency: "GBp" };
+    const s = parseChart({ chart: { result: [{ ...answer.chart.result[0], meta }] } }, "2024-01-01", "t");
+    expect(s.currency).toBe("GBP");
+    expect(s.prices[0].close).toBe(1);
+    expect(s.dividends[0].amount).toBe(0.015);
+  });
+
   it("reports the source's error text", () => {
     expect(() => parseChart({ chart: { result: null, error: { description: "No data found" } } }, "2024-01-01", "t")).toThrow(
       /No data found/,

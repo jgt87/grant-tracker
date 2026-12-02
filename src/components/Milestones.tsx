@@ -1,5 +1,5 @@
 import type { GrantConfig } from "../lib/config";
-import { formatDate, formatEur, formatEurSigned, formatPctSigned } from "../lib/format";
+import { formatDate, formatMoney, formatMoneySigned, formatPctSigned } from "../lib/format";
 import { pointTotal, type Timeline } from "../lib/grant";
 import { columnWidths, longestPerColumn } from "../lib/milestoneColumns";
 import { trendClass } from "../lib/summaryWording";
@@ -7,6 +7,7 @@ import { trendClass } from "../lib/summaryWording";
 interface Props {
   timeline: Timeline;
   config: GrantConfig;
+  currency: string;
 }
 
 const HEADERS = ["Milestone", "Date", "Close", "Value", "Change vs granted value"];
@@ -14,7 +15,7 @@ const HEADERS = ["Milestone", "Date", "Close", "Value", "Change vs granted value
 const TREND_MARK = 2;
 
 /** Grant, anniversaries, vest, high, low and latest value, in the shared kit's table. */
-export function Milestones({ timeline: t, config }: Props) {
+export function Milestones({ timeline: t, config, currency }: Props) {
   const rows = [
     ...t.milestones.map((m) => ({ key: m.label, label: m.label, date: m.date, point: m.point })),
     ...(t.high ? [{ key: "high", label: "Highest", date: t.high.date, point: t.high }] : []),
@@ -32,9 +33,9 @@ export function Milestones({ timeline: t, config }: Props) {
       cells: [
         r.label,
         formatDate(date),
-        r.point ? formatEur(r.point.close) : "—",
-        total === null ? "Not yet" : formatEur(total, true),
-        change === null ? "—" : `${formatEurSigned(change)} (${formatPctSigned(change / base)})`,
+        r.point ? formatMoney(r.point.close, currency) : "—",
+        total === null ? "Not yet" : formatMoney(total, currency, true),
+        change === null ? "—" : `${formatMoneySigned(change, currency)} (${formatPctSigned(change / base)})`,
       ],
     };
   });

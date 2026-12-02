@@ -19,34 +19,41 @@ describe("csvNumber", () => {
 describe("csvExport", () => {
   it("has one row per close, the same days as the chart, from the grant date", () => {
     const t = buildTimeline(base, series, "2026-12-02");
-    const e = csvExport(t, base)!;
+    const e = csvExport(t, base, "EUR")!;
     expect(e.rows).toHaveLength(t.points.length);
     expect(e.columns.map((c) => c.key)).toEqual(["date", "close", "shares", "value", "dividends", "total", "change", "changePct"]);
     expect(e.rows[0]).toMatchObject({ date: "2023-01-02", close: "516,90", shares: "39,6983" });
     expect(e.fileName).toBe(`grant-ASML.AS-2023-01-01-to-${t.points.at(-1)!.date}.csv`);
   });
 
+  it("names the share's currency in the amount columns (D-022)", () => {
+    const t = buildTimeline(base, series, "2026-12-02");
+    expect(csvExport(t, base, "EUR")!.columns[1].label).toBe("Close (EUR)");
+    const usd = csvExport(t, base, "USD")!.columns;
+    expect(usd.map((c) => c.label).filter((l) => l.includes("USD"))).toHaveLength(5);
+  });
+
   it("measures the change from the granted value, with dividends only when they count", () => {
     const t = buildTimeline({ ...base, includeDividends: true }, series, "2026-12-02");
-    const e = csvExport(t, { ...base, includeDividends: true })!;
+    const e = csvExport(t, { ...base, includeDividends: true }, "EUR")!;
     const p = t.points.at(-1)!;
     const row = e.rows.at(-1)!;
     expect(row.total).toBe(csvNumber(p.value + p.dividends, 2));
     expect(row.change).toBe(csvNumber(p.value + p.dividends - t.grantedValue, 2));
-    const plain = csvExport(buildTimeline(base, series, "2026-12-02"), base)!.rows.at(-1)!;
+    const plain = csvExport(buildTimeline(base, series, "2026-12-02"), base, "EUR")!.rows.at(-1)!;
     expect(plain.total).toBe(plain.value);
   });
 
   it("stops at the view date", () => {
     const cfg = { ...base, asOf: "2024-07-01" };
-    const e = csvExport(buildTimeline(cfg, series, "2026-12-02"), cfg)!;
+    const e = csvExport(buildTimeline(cfg, series, "2026-12-02"), cfg, "EUR")!;
     expect(e.rows.at(-1)!.date <= "2024-07-01").toBe(true);
   });
 
   it("is null before the grant has closes, and keeps the file name safe", () => {
     const pending = { ...base, grantDate: "2027-01-01" };
-    expect(csvExport(buildTimeline(pending, series, "2026-12-02"), pending)).toBeNull();
+    expect(csvExport(buildTimeline(pending, series, "2026-12-02"), pending, "EUR")).toBeNull();
     const odd = { ...base, symbol: "=A/B" };
-    expect(csvExport(buildTimeline(base, series, "2026-12-02"), odd)!.fileName).toMatch(/^grant-_A_B-2023-01-01-to-/);
+    expect(csvExport(buildTimeline(base, series, "2026-12-02"), odd, "EUR")!.fileName).toMatch(/^grant-_A_B-2023-01-01-to-/);
   });
 });

@@ -184,3 +184,10 @@ An entry looks like this (indented here, so it is not read as one):
 - Intent: The columns look evenly spaced, also where the text changes from left-aligned to right-aligned.
 - Decision: The first column (the milestone name) is left-aligned and as wide as its longest text; the date and the figures are right-aligned. Each of those columns is its longest text plus an equal share of the free width, so every gap between two columns is the same (`milestoneColumns.ts`, widths in `ch` and `cqw` on the table's `<col>` elements). Below 52rem the columns size to their content, as the kit's table does.
 - Revisit when: the table gets more or other columns.
+
+## D-022 Texts and amounts follow the share symbol entered — active
+- Date: 2026-12-02
+- By: operator (the aim); agent (no currency conversion)
+- Intent: The page works for any share, not only ASML: every name and amount follows the symbol in the settings.
+- Decision: The price source's answer for the symbol gives its name, exchange and currency (`parseChart`, `instrument.ts`). The page heading is "<name> grant tracker", the browser tab "<symbol> grant tracker", the amount field "Grant value in <currency>", the symbol help says what the symbol is, and every amount, the chart axis and the CSV column labels use that currency (`formatMoney`). Prices quoted in hundredths (GBp, ZAc, ILA) are turned into the main unit. The grant value is in the share's own currency: there is no currency conversion. Until the symbol's prices load, the symbol stands in for the name and EUR is used. The config key stays `amountEur`, so saved settings still load. A series cached before names were kept (no `codec: 2`) is downloaded again.
+- Revisit when: a grant is given in one currency for a share that trades in another.

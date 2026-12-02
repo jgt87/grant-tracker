@@ -16,7 +16,14 @@ export interface Dividend {
 
 export interface PriceSeries {
   symbol: string;
+  /** ISO code of the prices (a minor unit such as GBp is turned into its main unit on read). */
   currency: string;
+  /** The company or fund name the source gives, e.g. "ASML Holding N.V."; absent in older caches. */
+  name?: string;
+  /** The exchange the source names, e.g. "Amsterdam"; absent in older caches. */
+  exchange?: string;
+  /** Read format: 2 has the name and the exchange, and minor-unit prices in the main unit. */
+  codec?: number;
   prices: PricePoint[];
   dividends: Dividend[];
   /** First date the request asked for, so a cache knows what it covers. */
@@ -53,14 +60,35 @@ export function parseChart(json: unknown, from: string, fetchedAt: string): Pric
   const result = chartResult(json);
   const meta = result.meta as Record<string, unknown>;
   const gmtOffset = typeof meta.gmtoffset === "number" ? meta.gmtoffset : 0;
+  const raw = typeof meta.currency === "string" ? meta.currency : "";
+  const minor = MINOR_UNITS[raw];
+  const scale = (n: number) => (minor ? n / 100 : n);
+  const name = label(meta.longName) || label(meta.shortName);
+  const exchange = label(meta.fullExchangeName) || label(meta.exchangeName);
   return {
     symbol: typeof meta.symbol === "string" ? meta.symbol : "",
-    currency: typeof meta.currency === "string" ? meta.currency : "",
-    prices: readCloses(result, gmtOffset),
-    dividends: readDividends(result, gmtOffset),
+    currency: minor ?? raw.toUpperCase(),
+    ...(name ? { name } : {}),
+    ...(exchange ? { exchange } : {}),
+    codec: SERIES_CODEC,
+    prices: readCloses(result, gmtOffset).map((p) => ({ ...p, close: scale(p.close) })),
+    dividends: readDividends(result, gmtOffset).map((d) => ({ ...d, amount: scale(d.amount) })),
     from,
     fetchedAt,
   };
+}
+
+/** The read format of a series from parseChart; a cached series of an older format is downloaded again. */
+export const SERIES_CODEC = 2;
+
+/** Currencies the source quotes in hundredths (pence, cents, agorot), and their main unit. */
+const MINOR_UNITS: Record<string, string> = { GBp: "GBP", GBX: "GBP", ZAc: "ZAR", ILA: "ILS" };
+
+/** A display text from the source: printable, single spaces, at most 80 characters; "" when there is none. */
+function label(value: unknown): string {
+  if (typeof value !== "string") return "";
+  // design: \p{C} drops control and format characters, so a name from the source cannot reorder or hide text.
+  return value.replace(/\p{C}/gu, "").replace(/\s+/g, " ").trim().slice(0, 80);
 }
 
 /** The first result of an answer, or an error that says what is wrong with it. */

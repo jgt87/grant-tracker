@@ -14,11 +14,11 @@ interface KitCsv {
  * data module loads on the first click only, so the page does not carry it. Nothing is uploaded.
  * Hidden while the grant has no closes yet.
  */
-export function ExportButton({ timeline, config }: { timeline: Timeline; config: GrantConfig }) {
+export function ExportButton({ timeline, config, currency }: { timeline: Timeline; config: GrantConfig; currency: string }) {
   const [busy, setBusy] = useState(false);
   if (!timeline.points.length) return null;
   const save = async () => {
-    const data = csvExport(timeline, config);
+    const data = csvExport(timeline, config, currency);
     if (!data || busy) return;
     setBusy(true);
     try {
