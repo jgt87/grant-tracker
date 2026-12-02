@@ -177,3 +177,10 @@ An entry looks like this (indented here, so it is not read as one):
 - Intent: One colour family on the page: the marks take the blue of the chart's gain band.
 - Decision: The accent is `#0493a4`, the top stop of the gain band (`--chart-area-0`), with black text on it; the soft accent is `#002454` (the band's 80 % stop). It replaces amber `#ffa028` everywhere amber was used: the selected half of the grant toggle, vesting progress, focus ring, primary button, spinners. Replaces: the amber of D-014; its text colours stay.
 - Revisit when: the operator wants another accent.
+
+## D-021 Milestones table with equal gaps between the columns — active
+- Date: 2026-12-02
+- By: operator (the aim); agent (the method)
+- Intent: The columns look evenly spaced, also where the text changes from left-aligned to right-aligned.
+- Decision: The first column (the milestone name) is left-aligned and as wide as its longest text; the date and the figures are right-aligned. Each of those columns is its longest text plus an equal share of the free width, so every gap between two columns is the same (`milestoneColumns.ts`, widths in `ch` and `cqw` on the table's `<col>` elements). Below 52rem the columns size to their content, as the kit's table does.
+- Revisit when: the table gets more or other columns.

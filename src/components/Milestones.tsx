@@ -1,12 +1,17 @@
 import type { GrantConfig } from "../lib/config";
 import { formatDate, formatEur, formatEurSigned, formatPctSigned } from "../lib/format";
 import { pointTotal, type Timeline } from "../lib/grant";
+import { columnWidths, longestPerColumn } from "../lib/milestoneColumns";
 import { trendClass } from "../lib/summaryWording";
 
 interface Props {
   timeline: Timeline;
   config: GrantConfig;
 }
+
+const HEADERS = ["Milestone", "Date", "Close", "Value", "Change vs granted value"];
+/** The trend arrow and its space, drawn by the kit's CSS before the change text. */
+const TREND_MARK = 2;
 
 /** Grant, anniversaries, vest, high, low and latest value, in the shared kit's table. */
 export function Milestones({ timeline: t, config }: Props) {
@@ -15,60 +20,57 @@ export function Milestones({ timeline: t, config }: Props) {
     ...(t.high ? [{ key: "high", label: "Highest", date: t.high.date, point: t.high }] : []),
     ...(t.low ? [{ key: "low", label: "Lowest", date: t.low.date, point: t.low }] : []),
     ...(t.latest && t.phase !== "pending" ? [{ key: "now", label: "Latest", date: t.latest.date, point: t.latest }] : []),
-  ];
+  ].map((r) => {
+    const total = r.point ? pointTotal(r.point, config.includeDividends) : null;
+    const base = t.grantedValue;
+    const change = total === null || base <= 0 ? null : total - base;
+    const date = r.point?.date ?? r.date;
+    return {
+      key: r.key,
+      date,
+      change,
+      cells: [
+        r.label,
+        formatDate(date),
+        r.point ? formatEur(r.point.close) : "—",
+        total === null ? "Not yet" : formatEur(total, true),
+        change === null ? "—" : `${formatEurSigned(change)} (${formatPctSigned(change / base)})`,
+      ],
+    };
+  });
+  const widths = columnWidths(longestPerColumn([HEADERS, ...rows.map((r) => r.cells)], [0, 0, 0, 0, TREND_MARK]));
+
   return (
-    <div className="kit-table-wrap">
+    <div className="kit-table-wrap milestones-wrap">
       <table className="kit-table milestones-table">
         <caption className="kit-sr-only">Grant value at each milestone</caption>
-        {/* design: fixed column shares, so the figures spread evenly instead of the last column taking the rest */}
+        {/* design: equal gaps between the columns, D-021 (milestoneColumns.ts) */}
         <colgroup>
-          <col style={{ width: "16%" }} />
-          <col style={{ width: "18%" }} />
-          <col style={{ width: "18%" }} />
-          <col style={{ width: "18%" }} />
-          <col style={{ width: "30%" }} />
+          {widths.map((w, i) => (
+            <col key={HEADERS[i]} style={{ width: w }} />
+          ))}
         </colgroup>
         <thead>
           <tr>
-            <th scope="col">Milestone</th>
-            <th scope="col">Date</th>
-            <th scope="col" className="kit-num">
-              Close
-            </th>
-            <th scope="col" className="kit-num">
-              Value
-            </th>
-            <th scope="col" className="kit-num">
-              Change vs granted value
-            </th>
+            {HEADERS.map((h, i) => (
+              <th key={h} scope="col" className={i === 0 ? undefined : "kit-num"}>
+                {h}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => {
-            const total = r.point ? pointTotal(r.point, config.includeDividends) : null;
-            const base = t.grantedValue;
-            const change = total === null || base <= 0 ? null : total - base;
-            const date = r.point?.date ?? r.date;
-            return (
-              <tr key={r.key}>
-                <td>{r.label}</td>
-                <td>
-                  <time dateTime={date}>{formatDate(date)}</time>
-                </td>
-                <td className="kit-num">{r.point ? formatEur(r.point.close) : "—"}</td>
-                <td className="kit-num">{total === null ? "Not yet" : formatEur(total, true)}</td>
-                <td className="kit-num">
-                  {change === null ? (
-                    "—"
-                  ) : (
-                    <span className={trendClass(change)}>
-                      {formatEurSigned(change)} ({formatPctSigned(change / base)})
-                    </span>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
+          {rows.map((r) => (
+            <tr key={r.key}>
+              <td>{r.cells[0]}</td>
+              <td className="kit-num">
+                <time dateTime={r.date}>{r.cells[1]}</time>
+              </td>
+              <td className="kit-num">{r.cells[2]}</td>
+              <td className="kit-num">{r.cells[3]}</td>
+              <td className="kit-num">{r.change === null ? r.cells[4] : <span className={trendClass(r.change)}>{r.cells[4]}</span>}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

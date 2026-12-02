@@ -79,10 +79,15 @@
 .grant-switch:focus-visible { outline: none; box-shadow: var(--kit-focus); }
 @media (prefers-reduced-motion: reduce) { .grant-switch::before { transition: none; } }
 
-/* The milestones table spreads its columns by the shares in its colgroup (Milestones.tsx). Only on
-   a wide screen: on a narrow one the fixed shares break the words, so the columns size to content. */
-@media (min-width: 40rem) {
+/* The milestones table takes its column widths from its colgroup (D-021, milestoneColumns.ts): equal
+   gaps between the columns. Its box is a size container, so the widths can use 100cqw. Only on a
+   wide screen: on a narrow one the columns size to their content, as the kit's table does. */
+.milestones-wrap { container-type: inline-size; }
+@media (min-width: 52rem) {
   .milestones-table { table-layout: fixed; width: 100%; }
+}
+@media (max-width: 51.99rem) {
+  .milestones-table col { width: auto !important; }
 }
 
 /* The monospace figures are wider: on a narrow screen the milestones table uses the small text size

@@ -13,7 +13,7 @@ versions follow [SemVer](https://semver.org/).
 - The "Refresh prices" and "View today" buttons are gone: prices load on start and again after 6 hours, and clearing "View as of" shows today.
 - Numbers use the Dutch format: "€ 20.000", "€ 1.210,60", "+12,3%", "39,6983".
 - Gain and loss show in green and red, next to their sign, arrow and word.
-- The milestones table spreads its columns evenly on a wide screen.
+- The milestones table has equal gaps between its columns on a wide screen; the dates are right-aligned like the figures.
 - Fractional shares are the default share count; settings saved with the old whole-share default move to fractional shares.
 
 ### Fixed
