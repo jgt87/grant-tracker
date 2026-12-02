@@ -5,6 +5,8 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-02
+
 ### Added
 - A "Partial grant" switch in the settings. While it is on, a part-time percentage and a leave date give part of the full grant: the part-time share × the share of the vesting period worked, counted by days. The shares still vest on the vest date.
 
