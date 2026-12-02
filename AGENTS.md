@@ -10,8 +10,8 @@ Grant Tracker: a local web page that tracks the value of one virtual share grant
 of ASML.AS shares, vests 3 years after the grant date) that cannot go into a normal portfolio. It
 runs on this computer only (`npm run dev` / `npm run preview`), reads daily closes and dividends
 from the Yahoo chart API through the Vite proxy, and keeps settings and prices in localStorage.
-It starts in test mode on a past grant (1 Jan 2023); the real grant is 1 Jan 2027 (button "Use the
-real grant", or `grantDate` in `src/data/default-grant.json`).
+It starts in test mode on a past grant (1 Jan 2023); the real grant is 1 Jan 2027 (the toggle at the top
+right, or `grantDate` in `src/data/default-grant.json`).
 
 ## Commands
 - Install: `npm install`
@@ -29,7 +29,7 @@ real grant", or `grantDate` in `src/data/default-grant.json`).
 ## Architecture
 - `src/lib/grant.ts` — all grant maths: reference price, share count, phase (pending / vesting / vested), daily values, dividends, milestones. Pure; `buildTimeline` is the one entry.
 - `src/lib/prices.ts` — reads the chart API answer into `PriceSeries`; `priceCache.ts` keeps it in localStorage; `src/hooks/usePrices.ts` joins both.
-- `src/lib/config.ts` + `src/data/default-grant.json` — settings, their validation and defaults; `REAL_GRANT_DATE` decides the "Test grant" badge.
+- `src/lib/config.ts` + `src/data/default-grant.json` — settings, their validation and defaults; `REAL_GRANT_DATE` decides which half of the header toggle is selected.
 - `src/components/` — screen parts in shared-kit markup; no logic beyond layout.
 - `src/styles/kit/` — copy of the CommonShared UI kit (D-006). `src/test-data/asml-chart.json` — real ASML closes 2022-10 to 2026-11 for tests.
 

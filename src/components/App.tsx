@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePrices } from "../hooks/usePrices";
-import { fixedPriceFor, loadConfig, saveConfig, type GrantConfig } from "../lib/config";
+import { fixedPriceFor, loadConfig, persistTestDate, saveConfig, type GrantConfig } from "../lib/config";
 import { localToday } from "../lib/dates";
 import { buildTimeline, priceWindow } from "../lib/grant";
 import { Header } from "./Header";
@@ -18,10 +18,13 @@ export function App() {
   useEffect(() => {
     if (config !== loaded.current) saveConfig(config);
   }, [config]);
+  // The last test grant date, for the way back from the real grant (D-016). A separate key, so
+  // keeping it on load never writes over the saved settings.
+  useEffect(() => persistTestDate(config.grantDate), [config.grantDate]);
 
   const fixedPrice = fixedPriceFor(config);
   const range = priceWindow(config, today, fixedPrice);
-  const { series, loading, error, refresh } = usePrices(config.symbol, range.from, range.to);
+  const { series, loading, error } = usePrices(config.symbol, range.from, range.to);
   const timeline = useMemo(() => buildTimeline(config, series, today, fixedPrice), [config, series, today, fixedPrice]);
 
   return (
@@ -29,7 +32,7 @@ export function App() {
       <a className="kit-skip" href="#main">
         Skip to content
       </a>
-      <Header config={config} vestDate={timeline.vestDate} loading={loading} onRefresh={refresh} />
+      <Header config={config} vestDate={timeline.vestDate} onChange={setConfig} />
       <main id="main" className="kit-container kit-stack">
         <PriceNotice error={error} series={series} />
         <Summary timeline={timeline} config={config} loading={loading && !series} />

@@ -1,5 +1,64 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG, REAL_GRANT_DATE, REAL_GRANT_PRICE, fixedPriceFor, loadConfig, normalizeConfig, saveConfig } from "./config";
+import {
+  DEFAULT_CONFIG,
+  REAL_GRANT_DATE,
+  REAL_GRANT_PRICE,
+  fixedPriceFor,
+  getStoredTestDate,
+  loadConfig,
+  normalizeConfig,
+  persistTestDate,
+  realGrantConfig,
+  saveConfig,
+  testGrantConfig,
+} from "./config";
+
+/** An in-memory stand-in for localStorage. */
+function memoryStorage() {
+  const m = new Map<string, string>();
+  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), map: m };
+}
+
+describe("test grant date", () => {
+  it("falls back to the default test date when nothing is stored", () => {
+    const s = memoryStorage();
+    expect(getStoredTestDate(s)).toBeNull();
+    expect(testGrantConfig(realGrantConfig(DEFAULT_CONFIG), getStoredTestDate(s)).grantDate).toBe("2023-01-01");
+  });
+
+  it("goes back to the last test date after a switch to the real grant", () => {
+    const s = memoryStorage();
+    const test = { ...DEFAULT_CONFIG, grantDate: "2024-07-15", amountEur: 25000 };
+    persistTestDate(test.grantDate, s);
+    const back = testGrantConfig(realGrantConfig(test), getStoredTestDate(s));
+    expect(back.grantDate).toBe("2024-07-15");
+    expect(back.amountEur).toBe(25000);
+    expect(back.asOf).toBe("");
+  });
+
+  it("never stores the real date, and reads a bad stored value as none", () => {
+    const s = memoryStorage();
+    persistTestDate(REAL_GRANT_DATE, s);
+    expect(s.map.size).toBe(0);
+    s.map.set("grant-tracker:test-grant-date", "not a date");
+    expect(getStoredTestDate(s)).toBeNull();
+    s.map.set("grant-tracker:test-grant-date", REAL_GRANT_DATE);
+    expect(getStoredTestDate(s)).toBeNull();
+  });
+
+  it("survives storage that throws", () => {
+    const broken = {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+      setItem: () => {
+        throw new Error("full");
+      },
+    };
+    expect(getStoredTestDate(broken)).toBeNull();
+    expect(() => persistTestDate("2024-07-15", broken)).not.toThrow();
+  });
+});
 
 describe("normalizeConfig", () => {
   it("keeps valid fields and replaces invalid ones", () => {

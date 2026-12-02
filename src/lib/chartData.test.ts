@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../test-data/asml-chart.json";
-import { valueChartData } from "./chartData";
+import { quarterCloseIndexes, valueChartData } from "./chartData";
 import { DEFAULT_CONFIG } from "./config";
 import { buildTimeline } from "./grant";
 import { parseChart } from "./prices";
@@ -33,6 +33,25 @@ describe("valueChartData", () => {
 
   it("is empty for a pending grant", () => {
     const t = buildTimeline({ ...base, grantDate: "2027-01-01" }, series, "2026-12-02");
-    expect(valueChartData(t, false)).toEqual({ labels: [], values: [] });
+    expect(valueChartData(t, false)).toEqual({ labels: [], values: [], quarterCloses: [] });
+  });
+
+  it("marks the last close of each finished quarter", () => {
+    const t = buildTimeline(base, series, "2026-12-02");
+    const d = valueChartData(t, false);
+    const dates = d.quarterCloses.map((i) => t.points[i]!.date);
+    // 2023 Q1 to 2026 Q3: 15 quarters closed before 2 Dec 2026; Q4 2026 is still open.
+    expect(dates).toHaveLength(15);
+    expect(dates.slice(0, 4)).toEqual(["2023-03-31", "2023-06-30", "2023-09-29", "2023-12-29"]);
+    expect(dates.at(-1)).toBe("2026-09-30");
+  });
+});
+
+describe("quarterCloseIndexes", () => {
+  it("finds the last date before a new quarter and skips an open last quarter", () => {
+    expect(quarterCloseIndexes(["2024-03-28", "2024-04-02", "2024-06-28", "2024-07-01", "2024-07-02"])).toEqual([0, 2]);
+    expect(quarterCloseIndexes(["2024-12-31", "2025-01-02"])).toEqual([0]);
+    expect(quarterCloseIndexes(["2024-05-01"])).toEqual([]);
+    expect(quarterCloseIndexes([])).toEqual([]);
   });
 });

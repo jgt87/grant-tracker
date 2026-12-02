@@ -6,8 +6,12 @@ versions follow [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
-- One dark terminal theme: black screen, amber labels, white figures, monospace font; the light/dark switch is gone.
-- The value chart is a white line on black, with a blue fill under the line: light blue at the top, dark blue at the baseline.
+- One dark terminal theme: black screen, grey labels, white figures, amber marks, monospace font; the light/dark switch is gone.
+- The value chart follows a market terminal's line chart: a 1 px white line, a dark slate to black plot background, and a dotted line at each quarterly close.
+- The chart fills from the granted value: blue upward to the line for a gain, red downward to the line for a loss. The dashed granted-value line has no text label on the chart.
+- One toggle at the top right of the page switches between the test grant and the real grant; its selected mark slides to the grant in use. Back to the test grant returns to the last test date used (kept in the browser), or 1 Jan 2023. It replaces the two grant buttons and the "Test grant" badge.
+- The "Refresh prices" and "View today" buttons are gone: prices load on start and again after 6 hours, and clearing "View as of" shows today.
+- Numbers use the Dutch format: "€ 20.000", "€ 1.210,60", "+12,3%", "39,6983".
 - Gain and loss show in green and red, next to their sign, arrow and word.
 - Fractional shares are the default share count; settings saved with the old whole-share default move to fractional shares.
 

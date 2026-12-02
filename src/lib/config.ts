@@ -124,6 +124,37 @@ export function saveConfig(config: GrantConfig, storage: Pick<Storage, "setItem"
   storage?.setItem(STORAGE_KEY, JSON.stringify({ codec: CODEC, ...config }));
 }
 
+/**
+ * The last test grant date, kept apart from the settings (D-016): the settings hold the real date
+ * while the real grant is in use, so the way back to the test grant reads it from here. One key, a
+ * plain ISO date; anything else (or the real date) reads as none, and the default test date is used.
+ */
+const TEST_DATE_KEY = "grant-tracker:test-grant-date";
+
+export function getStoredTestDate(storage: Pick<Storage, "getItem"> | null = safeStorage()): string | null {
+  try {
+    const v = storage?.getItem(TEST_DATE_KEY) ?? null;
+    return isIsoDate(v) && v !== REAL_GRANT_DATE ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Keeps a test grant's date; the real grant date is never stored as a test date. */
+export function persistTestDate(date: string, storage: Pick<Storage, "setItem"> | null = safeStorage()): void {
+  if (!isIsoDate(date) || date === REAL_GRANT_DATE) return;
+  try {
+    storage?.setItem(TEST_DATE_KEY, date);
+  } catch {
+    // Storage full or blocked: the way back then uses the default test date.
+  }
+}
+
+/** The settings for the test grant: the current settings with the stored test date, else the default one. */
+export function testGrantConfig(config: GrantConfig, storedDate: string | null): GrantConfig {
+  return { ...config, grantDate: storedDate ?? DEFAULT_CONFIG.grantDate, asOf: "" };
+}
+
 export function safeStorage(): Storage | null {
   try {
     return typeof localStorage === "undefined" ? null : localStorage;

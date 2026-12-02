@@ -7,6 +7,22 @@ export interface ValueChartData {
   labels: string[];
   /** Grant value per day; null for the days still ahead of the vest date. */
   values: (number | null)[];
+  /** Index of each quarterly close: the last trading day of a quarter that has a later close. */
+  quarterCloses: number[];
+}
+
+/** "2023-03-31" → a number that is the same for every day in one calendar quarter. */
+function quarterOf(iso: string): number {
+  return Number(iso.slice(0, 4)) * 4 + Math.floor((Number(iso.slice(5, 7)) - 1) / 3);
+}
+
+/** Indexes of the last date of each quarter; a quarter counts as closed only when a later date follows. */
+export function quarterCloseIndexes(dates: string[]): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < dates.length - 1; i++) {
+    if (quarterOf(dates[i]!) !== quarterOf(dates[i + 1]!)) out.push(i);
+  }
+  return out;
 }
 
 /**
@@ -25,5 +41,5 @@ export function valueChartData(t: Timeline, includeDividends: boolean): ValueCha
       values.push(null);
     }
   }
-  return { labels, values };
+  return { labels, values, quarterCloses: quarterCloseIndexes(t.points.map((p) => p.date)) };
 }

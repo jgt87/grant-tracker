@@ -4,7 +4,7 @@
 // The file is a local addition to the kit copy (the master has no kit-icons.js), so the sync leaves it alone.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const NAMES = ['info', 'refresh-cw'];
+const NAMES = ['info'];
 
 const kit = new URL('../src/styles/kit/', import.meta.url);
 const { icons } = JSON.parse(readFileSync(new URL('icons/lucide-icons.json', kit), 'utf8'));

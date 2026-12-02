@@ -38,7 +38,8 @@ An entry looks like this (indented here, so it is not read as one):
 - Decision: The shared kit's neutral tokens, with `--kit-chart-1` set to the ink colour (light `#1f2328`, dark `#e6e6e6`) in `src/styles/kit/tokens.css`. Gain and loss show as a sign, an arrow and the words "(gain)" or "(loss)", never as green or red.
 - Revisit when: the operator asks for colour.
 
-## D-002 English text, euro amounts in en-IE format — active
+## D-002 English text, euro amounts in en-IE format — replaced
+- Replaced by: D-013
 - Date: 2026-12-02
 - By: agent
 - Intent: Amounts read as euros without a currency code on every line.
@@ -104,9 +105,47 @@ An entry looks like this (indented here, so it is not read as one):
 - Decision: One palette in `src/styles/kit/tokens.css` (`color-scheme: dark`, no light theme, no ThemeToggle): black and near-black surfaces, amber (`#ffa028`) labels, titles and actions, white figures, a monospace UI font. Gain and loss are green and red, always with a sign, an arrow and a word. The value chart has a blue gradient plot (`--chart-plot-bottom` `#071a52` to `--chart-plot-top` `#4a8fd4`, `src/styles/terminal.css`) under a white line, with no area fill. This app is an exception to the operator's monochrome default.
 - Revisit when: the operator wants a light theme back.
 
-## D-011 Terminal theme with a blue fill under the value line — active
+## D-011 Terminal theme with a blue fill under the value line — active in part
+- Replaced in part by: D-012 (the value chart) and D-014 (the text colours); the page theme stays
 - Date: 2026-12-02
 - By: operator
 - Intent: The tracker looks like a financial market terminal, and its chart like the terminal's line chart: black above the line, blue below it.
 - Decision: As D-010 for the page: one palette in `src/styles/kit/tokens.css` (`color-scheme: dark`, no light theme, no ThemeToggle), black surfaces, amber labels, titles and actions, white figures, a monospace font, green gain and red loss with sign, arrow and word. The value chart: plot background black; the area under the white line is a gradient from `--chart-area-top` `#2f6fd0` at the top of the fill to `--chart-area-bottom` `#0a1a6b` at the baseline, at 80 % so the dashed "Granted" line, which the kit draws first, shows through (`src/styles/terminal.css`, `#grant-area-fill` in `ValueChart.tsx`). An exception to the operator's monochrome default.
 - Revisit when: the operator wants a light theme back, or the kit draws reference lines over the fill.
+
+## D-012 Value chart after the operator's reference image — active
+- Date: 2026-12-02
+- By: operator
+- Intent: The value chart looks like the line chart in the operator's market-terminal screenshot.
+- Decision: Colours sampled from that image. Plot background: a gradient top to bottom `--chart-plot-0` `#213139`, `-50` `#182121`, `-75` `#081010`, `-90` `#000000`, on the kit's plot box only. Fill under the line: a gradient over the plot height (userSpaceOnUse), `--chart-area-0/19/56/80/100`, drawn at 85 % so it gives the sampled teal-blue to near black; the dashed "Granted" line shows through. Price line white, 1 px. A dotted vertical line at each quarterly close (the last trading day of a finished quarter, `quarterCloseIndexes` in `chartData.ts`), as an overlay with no pointer events. Code: `src/styles/terminal.css`, `ValueChart.tsx`.
+- Revisit when: the kit's line chart changes its plot padding (12/16/28/44 px), or it gains its own plot background, area gradient or vertical markers.
+
+## D-013 Dutch number format — active
+- Date: 2026-12-02
+- By: operator
+- Intent: Amounts read the way the operator writes them: a period between thousands, a comma before decimals.
+- Decision: `Intl` locale `nl-NL` for money ("€ 20.000", "€ 1.210,60"), percentages ("+12,3%") and share counts ("39,6983"), in `src/lib/format.ts`. The text stays English, and dates stay `en-GB` ("2 Jan 2023").
+- Revisit when: the operator wants Dutch text or Dutch dates too.
+
+## D-014 Text colours of the earlier dark theme — active
+- Date: 2026-12-02
+- By: operator
+- Intent: Labels and titles read calmly; the terminal colours stay in the chart and the marks.
+- Decision: Text `#ededee`, labels and axis text `#a8acb2`, titles and icons `#ededee`: the values of the kit's earlier dark theme. Amber `#ffa028` stays as the accent for marks only (vesting progress, focus ring, primary button, spinners). Green and red stay for gain and loss.
+- Revisit when: the operator wants amber text back.
+
+## D-015 Gain and loss bands from the granted value — active
+- Date: 2026-12-02
+- By: operator
+- Intent: The chart reads as gain or loss against the granted value at a glance, both measured from the €20.000 line.
+- Decision: The kit draws no fill (`area: false`). Above the granted value, the band between the dashed "Granted" line and the value line is blue: the D-012 stops from bright teal at the top of the plot to near black at the granted line. Below it, the band is red, turned over: from `--chart-loss-top` `#3a0b0b` at the granted line to `--chart-loss-bottom` `#c8332c` at zero. Both at 85 %. Nothing fills below the granted line on a gain day. The bands use the kit's own scale, read from its base and target lines after it draws (`GrantBands.tsx`, geometry in `src/lib/grantBands.ts`). The figures and the milestones table still say "(loss)" with a sign and an arrow; the band adds no meaning of its own.
+- Revisit when: the kit's line chart can fill between a line and a target itself.
+- The dashed granted-value line shows no "Granted: € 20.000" text: the kit always writes it, so `terminal.css` hides `.kit-chart__target-label` on this chart; the figures above name the granted value.
+- Replaces: the D-012 fill from the line down to zero.
+
+## D-016 Grant switch in the header, no refresh or "View today" button — active
+- Date: 2026-12-02
+- By: operator
+- Intent: The grant in use is visible and changeable at the top of the page; the header holds nothing else.
+- Decision: One toggle button "Test grant | Real grant" (no dates) at the top right of the header (`GrantSwitch.tsx`), drawn like the kit's segmented control: a click anywhere on it switches the grant, and the selected mark slides to the half in use (`role="switch"`, on = real grant, named by the right half's text). Each test grant date is kept in browser storage (`grant-tracker:test-grant-date`, `getStoredTestDate` / `persistTestDate` in `config.ts`); back to the test grant uses that date with the other settings unchanged, or 1 Jan 2023 when none is stored. It replaces the settings buttons "Use the real grant" and "Use the test grant" and the header badge "Test grant". The "Refresh prices" button is removed: prices load on start and again once the 6-hour cache is old. The "View today" button is removed: clearing the "View as of" date shows today.
+- Revisit when: the operator needs fresh prices within 6 hours, or a way back to today in one click.

@@ -1,16 +1,19 @@
-import { REAL_GRANT_DATE, type GrantConfig } from "../lib/config";
+import type { GrantConfig } from "../lib/config";
 import { formatDate } from "../lib/format";
-import { Icon } from "../styles/kit/react/Icon";
+import { GrantSwitch } from "./GrantSwitch";
 
 interface Props {
   config: GrantConfig;
   vestDate: string;
-  loading: boolean;
-  onRefresh: () => void;
+  onChange: (next: GrantConfig) => void;
 }
 
-/** The kit's page header: title, grant dates, test and view-date marks, and refresh. One theme, no switch (D-011). */
-export function Header({ config, vestDate, loading, onRefresh }: Props) {
+/**
+ * The kit's page header: title, grant dates, the view-date mark, and the switch between the test
+ * grant and the real grant (D-016), which also marks the test grant. One theme, no switch (D-011).
+ * No refresh button: prices load on start and again once the 6-hour cache is old (usePrices).
+ */
+export function Header({ config, vestDate, onChange }: Props) {
   return (
     <header className="kit-header">
       <div className="kit-container">
@@ -21,19 +24,8 @@ export function Header({ config, vestDate, loading, onRefresh }: Props) {
           </p>
         </div>
         <div className="kit-row">
-          {config.grantDate !== REAL_GRANT_DATE && <span className="kit-badge">Test grant</span>}
           {config.asOf && <span className="kit-badge">Viewed as of {formatDate(config.asOf)}</span>}
-          <button
-            type="button"
-            className="kit-btn"
-            aria-disabled={loading || undefined}
-            onClick={() => {
-              if (!loading) onRefresh();
-            }}
-          >
-            <Icon name="refresh-cw" />
-            {loading ? "Loading prices" : "Refresh prices"}
-          </button>
+          <GrantSwitch config={config} onChange={onChange} />
         </div>
       </div>
     </header>

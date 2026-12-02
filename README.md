@@ -19,9 +19,10 @@ Open http://127.0.0.1:5190. For the built app: `npm run build`, then `npm run pr
 - Milestones table: grant, each anniversary, vest, highest, lowest and latest value.
 - Optional dividends paid during vesting, added to the value.
 - "View as of" a past date: the tracker as it looked on that day, with later prices left out.
-- Test mode on a past grant (1 Jan 2023, vested 1 Jan 2026). "Use the real grant" switches to
-  1 Jan 2027; before that date the figures are an estimate at the latest price.
-- One dark terminal-style theme: amber labels, white figures, the chart as a white line with a blue fill under it.
+- Test mode on a past grant (1 Jan 2023, vested 1 Jan 2026). The toggle at the top right switches between the
+  test grant and the real grant of 1 Jan 2027; before that date the figures are an estimate at the latest price.
+- Prices load on start and again once the 6-hour cache is old; there is no refresh button.
+- One dark terminal-style theme: grey labels, white figures, numbers in Dutch format, and the chart as a white line with blue (gain) and red (loss) fills from the granted value and a dotted line at each quarterly close.
 
 ## Configuration
 Starting values are in `src/data/default-grant.json` (`realGrantDate`, `realGrantPrice`, `grantDate`, `amountEur`,

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { DEFAULT_CONFIG, REAL_GRANT_DATE, normalizeConfig, realGrantConfig, type GrantConfig } from "../lib/config";
-import { formatDate } from "../lib/format";
+import { normalizeConfig, type GrantConfig } from "../lib/config";
 import { Switch } from "../styles/kit/react/Switch";
 import { DateField, SelectField, TextField } from "./fields";
 
@@ -61,7 +60,7 @@ export function Settings({ config, onChange, today }: Props) {
         <DateField
           id="f-asOf"
           label="View as of"
-          help="Empty shows today. A past date shows the tracker as it was then."
+          help="Empty shows today: clear the date to go back. A past date shows the tracker as it was then."
           value={config.asOf}
           max={today}
           onChange={(v) => set({ asOf: v })}
@@ -72,39 +71,6 @@ export function Settings({ config, onChange, today }: Props) {
         onChange={(checked) => set({ includeDividends: checked })}
         label="Add dividends paid during vesting to the value"
       />
-      <SettingsActions config={config} onChange={onChange} onViewToday={() => set({ asOf: "" })} />
-    </div>
-  );
-}
-
-function SettingsActions({ config, onChange, onViewToday }: { config: GrantConfig; onChange: (c: GrantConfig) => void; onViewToday: () => void }) {
-  const isReal = config.grantDate === REAL_GRANT_DATE;
-  const isToday = config.asOf === "";
-  return (
-    <div className="kit-form__actions">
-      <button
-        type="button"
-        className="kit-btn kit-btn--primary"
-        aria-disabled={isReal || undefined}
-        onClick={() => {
-          if (!isReal) onChange(realGrantConfig(config));
-        }}
-      >
-        Use the real grant ({formatDate(REAL_GRANT_DATE)})
-      </button>
-      <button type="button" className="kit-btn" onClick={() => onChange(DEFAULT_CONFIG)}>
-        Use the test grant ({formatDate(DEFAULT_CONFIG.grantDate)})
-      </button>
-      <button
-        type="button"
-        className="kit-btn"
-        aria-disabled={isToday || undefined}
-        onClick={() => {
-          if (!isToday) onViewToday();
-        }}
-      >
-        View today
-      </button>
     </div>
   );
 }

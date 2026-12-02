@@ -1,15 +1,85 @@
-/* Terminal look on top of the shared kit (D-011). Values from tokens only. */
+/* Terminal look on top of the shared kit (D-011, chart D-012). Values from tokens only. */
 
-/* The value chart: the area under the white line is filled with a blue gradient, light blue at the
-   top of the fill and dark blue at the baseline; above the line the plot stays black. The kit draws
-   that area as .kit-chart__area with its own fading series colour; this fill replaces it with the
-   gradient #grant-area-fill, defined once in ValueChart.tsx (a CSS fill wins over the attribute). */
-/* The kit draws the "Granted" reference line before the fill; at 80 % the dashed line shows through. */
-.grant-chart .kit-chart__area { fill: url(#grant-area-fill); fill-opacity: 0.8; }
+/* The value chart, after the operator's reference image of a market terminal's line chart.
+   1. The plot background: dark slate at the top to black at the bottom. The kit's line chart draws
+      its plot inside fixed padding (top 12, right 16, bottom 28, left 44 px, kit-charts.js line()),
+      so the gradient covers that box only and the axis labels stay on the panel colour.
+   2. The gain and loss bands between the granted value and the white line (D-015) are an overlay
+      from GrantBands.tsx on the same plot box; the kit draws no fill of its own. */
+.grant-chart .kit-chart__svg {
+  background: linear-gradient(
+      to bottom,
+      var(--chart-plot-0) 0%,
+      var(--chart-plot-50) 50%,
+      var(--chart-plot-75) 75%,
+      var(--chart-plot-90) 90%
+    )
+    no-repeat;
+  background-position: 44px 12px;
+  background-size: calc(100% - 60px) calc(100% - 40px);
+}
+/* The overlays (bands, D-015; dotted lines at each quarterly close, D-012) sit on the same plot box as
+   the gradient above, under no pointer events so the kit's hover read-out still works.
+   The kit ends its y-axis labels at x = 36 px; the Dutch amounts ("€ 80.000", 52 px) then start 16 px
+   left of the chart box, on the panel border. The inset gives them that room plus an 8 px gap. */
+.grant-chart { position: relative; --grant-chart-inset: 24px; padding-left: var(--grant-chart-inset); }
+.grant-chart__quarters,
+.grant-chart__bands {
+  position: absolute;
+  top: 12px;
+  left: calc(var(--grant-chart-inset) + 44px);
+  width: calc(100% - var(--grant-chart-inset) - 60px);
+  height: calc(300px - 40px);
+  overflow: visible;
+  pointer-events: none;
+}
+/* The gain and loss bands (D-015), under the quarter lines, at 85 % over the plot background. */
+.grant-chart__bands path { fill-opacity: 0.85; }
+.grant-chart__quarters line { stroke: var(--kit-border-strong); stroke-width: 1; stroke-dasharray: 1 3; opacity: 0.6; }
+
+/* No "Granted: € 20.000" text on the chart (D-015): the dashed line stays, and the figures above name
+   the granted value. The kit always writes this label, so it is hidden here. */
+.grant-chart .kit-chart__target-label { display: none; }
+
+/* The price line is 1 px wide, as in the reference (the kit draws 2.25; a CSS stroke-width wins). */
+.grant-chart .kit-chart__path { stroke-width: 1; }
+
+/* The header's test/real grant toggle (D-016), drawn like the kit's segmented control: two equal
+   halves, and a selected mark (the soft accent fill) that slides to the half in use. */
+.grant-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--kit-border-strong);
+  border-radius: var(--kit-radius);
+  background: transparent;
+  font: inherit;
+  font-size: var(--kit-text-sm);
+  color: var(--kit-text-muted);
+  cursor: pointer;
+}
+.grant-switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 3px);
+  border-radius: var(--kit-radius-sm);
+  background: var(--kit-accent-soft);
+  transition: transform var(--kit-speed) ease;
+}
+.grant-switch[aria-checked="true"]::before { transform: translateX(calc(100% + 2px)); }
+.grant-switch > span { position: relative; padding: var(--kit-space-1) var(--kit-space-3); white-space: nowrap; text-align: center; }
+.grant-switch > .is-on { color: var(--kit-text); font-weight: 600; }
+.grant-switch:focus-visible { outline: none; box-shadow: var(--kit-focus); }
+@media (prefers-reduced-motion: reduce) { .grant-switch::before { transition: none; } }
 
 /* The monospace figures are wider: on a narrow screen the milestones table uses the small text size
    and its cells wrap, so the table fits and no figure is cut by the edge of its box. */
 @media (max-width: 40rem) {
-  .kit-table-wrap > .kit-table { font-size: var(--kit-text-xs); }
-  .kit-table-wrap > .kit-table :is(th, td) { padding-inline: var(--kit-space-2); }
+  .kit-table-wrap > .kit-table { font-size: var(--kit-text-2xs); }
+  .kit-table-wrap > .kit-table :is(th, td) { padding-inline: var(--kit-space-1); }
 }
