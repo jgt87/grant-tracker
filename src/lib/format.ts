@@ -55,6 +55,11 @@ export function formatPctSigned(fraction: number): string {
   return text;
 }
 
+/** Percentage of a fraction, no sign: 0.4 → "40,0%". */
+export function formatPct(fraction: number): string {
+  return `${pct1.format(fraction * 100)}%`;
+}
+
 /** Shares: whole numbers as they are, fractions with 4 decimals: "39,6983". */
 export function formatShares(n: number): string {
   return Number.isInteger(n) ? whole.format(n) : shares4.format(n);

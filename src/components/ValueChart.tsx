@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, type CSSProperties } from "react";
 import { valueChartData } from "../lib/chartData";
 import type { GrantConfig } from "../lib/config";
 import { formatDate, formatMoney } from "../lib/format";
@@ -47,9 +47,9 @@ export function ValueChart({ timeline: t, config, currency }: Props) {
       ? `Grant value per trading day from ${formatDate(first.date)} to ${formatDate(last.date)}; the milestones table lists the key values.`
       : "Grant value per trading day";
   return (
-    <div className="grant-chart" ref={host}>
+    <div className="grant-chart" ref={host} style={{ "--grant-plot-height": `${PLOT_HEIGHT}px` } as CSSProperties}>
       <Chart kind="line" data={data} label={label} height={CHART_HEIGHT} />
-      <GrantBands host={host} values={data.series[0]!.values} granted={t.grantedValue} />
+      <GrantBands host={host} values={data.series[0]!.values} granted={t.grantedValue} plotHeight={PLOT_HEIGHT} />
       <QuarterLines xs={quarters} />
     </div>
   );
@@ -68,4 +68,10 @@ function QuarterLines({ xs }: { xs: number[] }) {
   );
 }
 
-const CHART_HEIGHT = 300;
+/**
+ * design: the plot is as high as the milestones table below it with its seven rows (306 px at the
+ * kit's row height), as the operator asked; the chart adds the kit's fixed padding (12 px top, 28 px
+ * bottom).
+ */
+const PLOT_HEIGHT = 306;
+const CHART_HEIGHT = PLOT_HEIGHT + 40;

@@ -3,6 +3,16 @@ import fixture from "../test-data/asml-chart.json";
 import { DEFAULT_CONFIG } from "./config";
 import { buildTimeline } from "./grant";
 import { parseChart } from "./prices";
+import { partialLine } from "./summaryWording";
+
+describe("partialLine", () => {
+  it("names the share of the full grant and the factors that are not 1", () => {
+    expect(partialLine(null)).toBeNull();
+    expect(partialLine({ partTime: 0.8, worked: 0.5, factor: 0.4 })).toBe("40,0% of the full grant: 80,0% part time × 50,0% of the period worked");
+    expect(partialLine({ partTime: 0.8, worked: 1, factor: 0.8 })).toBe("80,0% of the full grant: 80,0% part time");
+    expect(partialLine({ partTime: 1, worked: 1, factor: 1 })).toBe("100,0% of the full grant");
+  });
+});
 import { summaryWording, trendClass } from "./summaryWording";
 
 const series = parseChart(fixture, "2022-10-01", "2026-12-01T00:00:00Z");

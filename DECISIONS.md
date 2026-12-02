@@ -198,3 +198,17 @@ An entry looks like this (indented here, so it is not read as one):
 - Intent: A grant letter can name a value or a number of shares; the tracker handles both.
 - Decision: "Grant given as" in the settings: "A value" (the default, `grantBy: "amount"`, 20.000) or "A number of shares" (`grantBy: "shares"`, `shareCount`, default 40, fractions allowed). For a value, the share count is the value at the reference price, as before (D-008). For a share count, the count is used as given and the granted value is the count × the reference price (the same price rule, or `realGrantPrice`); gain and loss are measured from it (D-003). The whole-or-fractional choice applies only to a value and is hidden for a share count; the price rule is labelled "Price for the granted value" then. Both fields keep their values when the choice changes back.
 - Revisit when: a grant letter names both a value and a share count.
+
+## D-024 Arial for text, monospace for figures — active
+- Date: 2026-12-02
+- By: operator
+- Intent: Text reads easily; figures keep the terminal look and line up.
+- Decision: The UI font (`--kit-font`) is Arial (then Helvetica Neue, Helvetica, sans-serif): titles, labels, the header and its toggle, buttons, the grant settings (fields included), notices and the footer. The monospace font (`--kit-font-mono`, Cascadia Mono, Consolas, Courier New) stays where the text is mostly figures: the key figure values with their notes and trends, the chart (axis and read-out) and the whole milestones table, whose column widths count in `ch` (D-021). Set in `tokens.css` and `terminal.css`. Replaces: the all-monospace UI font of D-011.
+- Revisit when: the operator wants another text font.
+
+## D-025 Partial grant: part time and a leave date — active
+- Date: 2026-12-02
+- By: operator
+- Intent: Part-time employees and people who leave before the vest date (retirement, for example) get part of the full grant; the tracker computes that part.
+- Decision: A "Partial grant" switch in the settings, off by default; while it is on, two fields show: "Part-time percentage" (`partTimePct`, above 0 and at most 100, default 100) and "Leave date" (`leaveDate`, empty by default). The factor is the part-time share × the share of the vesting period worked, pro rata by days from the grant date to the leave date (between 0 and 1); the shares still vest on the normal vest date. The factor scales the value before it buys shares, or the share count (D-023); the granted value and gain and loss follow from it (D-003). The share count shows a line such as "40,0% of the full grant: 80,0% part time × 50,0% of the period worked". With the switch off, the fields keep their values and have no effect. `partialGrant.ts`.
+- Revisit when: the grant plan's rules say otherwise (whole months, vesting on the leave date, or another formula).

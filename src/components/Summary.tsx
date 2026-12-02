@@ -1,6 +1,8 @@
 import type { GrantConfig } from "../lib/config";
 import { formatDate, formatMoney, formatMoneySigned, formatPctSigned, formatShares } from "../lib/format";
 import type { Reference, Timeline } from "../lib/grant";
+import { grantFactor } from "../lib/partialGrant";
+import { partialLine } from "../lib/summaryWording";
 import { summaryWording, type SummaryWording } from "../lib/summaryWording";
 import { Loading } from "../styles/kit/react/Loading";
 
@@ -19,8 +21,8 @@ export function Summary({ timeline: t, config, currency, loading }: Props) {
     <section className="kit-panel" aria-label="Summary">
       <div className="kit-figures">
         <ValueFigure t={t} words={words} currency={currency} loading={loading} />
-        <ChangeFigure t={t} words={words} currency={currency} amount={config.grantBy === "amount" ? config.amountEur : null} />
-        <SharesFigure shares={t.shares} reference={t.reference} currency={currency} />
+        <ChangeFigure t={t} words={words} currency={currency} amount={config.grantBy === "amount" ? config.amountEur * grantFactor(t.partial) : null} />
+        <SharesFigure shares={t.shares} reference={t.reference} currency={currency} partial={partialLine(t.partial)} />
         <PhaseFigure t={t} words={words} />
       </div>
     </section>
@@ -62,13 +64,15 @@ function ChangeFigure({ t, words, currency, amount }: { t: Timeline; words: Summ
   );
 }
 
-function SharesFigure({ shares, reference, currency }: { shares: number; reference: Reference | null; currency: string }) {
+/** `partial` is the partial-grant line ("40 % of the full grant: …"), or null for the full grant. */
+function SharesFigure({ shares, reference, currency, partial }: { shares: number; reference: Reference | null; currency: string; partial: string | null }) {
   if (!reference) {
     return (
       <div>
         <div className="kit-figure__label">Shares</div>
         <div className="kit-figure__value">{shares > 0 ? formatShares(shares) : "—"}</div>
         {shares > 0 && <div className="kit-figure__note">no price for the grant date yet</div>}
+        {partial && <div className="kit-figure__note">{partial}</div>}
       </div>
     );
   }
@@ -85,6 +89,7 @@ function SharesFigure({ shares, reference, currency }: { shares: number; referen
         at {formatMoney(reference.price, currency)}, {source}
         {reference.estimate ? " (estimate)" : ""}
       </div>
+      {partial && <div className="kit-figure__note">{partial}</div>}
     </div>
   );
 }

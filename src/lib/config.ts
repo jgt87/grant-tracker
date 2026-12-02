@@ -18,6 +18,12 @@ export interface GrantConfig {
   grantBy: GrantBy;
   /** The granted share count, used when `grantBy` is "shares"; its value is set by the reference price. */
   shareCount: number;
+  /** A partial grant: the part-time percentage and the leave date below apply (D-025). */
+  partial: boolean;
+  /** Part-time percentage, above 0 and at most 100; 100 is full time. */
+  partTimePct: number;
+  /** Leave date (YYYY-MM-DD) for a grant pro rata by days worked; empty means no leave date. */
+  leaveDate: string;
   /** Grant date, YYYY-MM-DD. */
   grantDate: string;
   /** Years from grant date to vest date. */
@@ -52,6 +58,7 @@ const isOneOf = <T extends string>(list: readonly T[]) => (v: unknown): v is T =
   typeof v === "string" && (list as readonly string[]).includes(v);
 const isBool = (v: unknown): v is boolean => typeof v === "boolean";
 const isOptionalDate = (v: unknown): v is string => v === "" || isIsoDate(v);
+const isPercent = (v: unknown): v is number => isPositive(v) && v <= 100;
 
 /** Fills every missing or invalid field from `base` (or the built-in fallbacks). */
 export function normalizeConfig(raw: unknown, base: GrantConfig | null): GrantConfig {
@@ -61,6 +68,9 @@ export function normalizeConfig(raw: unknown, base: GrantConfig | null): GrantCo
     amountEur: 20000,
     grantBy: "amount",
     shareCount: 40,
+    partial: false,
+    partTimePct: 100,
+    leaveDate: "",
     grantDate: "2027-01-01",
     vestYears: 3,
     referencePrice: "close-before",
@@ -74,6 +84,9 @@ export function normalizeConfig(raw: unknown, base: GrantConfig | null): GrantCo
     amountEur: pick(r.amountEur, isPositive, b.amountEur),
     grantBy: pick(r.grantBy, isOneOf(GRANT_BYS), b.grantBy),
     shareCount: pick(r.shareCount, isPositive, b.shareCount),
+    partial: pick(r.partial, isBool, b.partial),
+    partTimePct: pick(r.partTimePct, isPercent, b.partTimePct),
+    leaveDate: pick(r.leaveDate, isOptionalDate, b.leaveDate),
     grantDate: pick(r.grantDate, isIsoDate, b.grantDate),
     vestYears: pick(r.vestYears, isWholeIn(1, 10), b.vestYears),
     referencePrice: pick(r.referencePrice, isOneOf(REFERENCE_PRICES), b.referencePrice),

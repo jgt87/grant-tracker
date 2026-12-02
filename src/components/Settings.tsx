@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { defaultsFor, isDefaultConfig, normalizeConfig, type GrantConfig } from "../lib/config";
 import { amountLabel, symbolHelp, type Instrument } from "../lib/instrument";
 import { Switch } from "../styles/kit/react/Switch";
@@ -11,7 +11,7 @@ interface Props {
   today: string;
 }
 
-type Typed = "amountEur" | "shareCount" | "vestYears" | "averageDays" | "symbol";
+type Typed = "amountEur" | "shareCount" | "partTimePct" | "vestYears" | "averageDays" | "symbol";
 type Patch = Partial<Record<keyof GrantConfig, unknown>>;
 
 const REFERENCE_OPTIONS = [
@@ -88,6 +88,7 @@ export function Settings({ config, instrument, onChange, today }: Props) {
         onChange={(checked) => set({ includeDividends: checked })}
         label="Add dividends paid during vesting to the value"
       />
+      <PartialSettings config={config} set={set} partTime={typed("partTimePct", "Part-time percentage", "100 is full time. 80 gives 80 % of the full grant.")} />
       {!isDefaultConfig(config) && (
         <div className="kit-form__actions">
           <button type="button" className="kit-btn" onClick={() => onChange(defaultsFor(config))}>
@@ -99,6 +100,32 @@ export function Settings({ config, instrument, onChange, today }: Props) {
   );
 }
 
+/** The partial-grant switch and, while it is on, its fields (D-025); `partTime` is the typed percentage field. */
+function PartialSettings({ config, set, partTime }: { config: GrantConfig; set: (patch: Patch) => void; partTime: ReactNode }) {
+  return (
+    <>
+      <Switch
+        checked={config.partial}
+        onChange={(checked) => set({ partial: checked })}
+        label="Partial grant: part time or leaving before the vest date"
+      />
+      {/* design: the partial-grant fields show only while the switch is on, as the operator asked (D-025) */}
+      {config.partial && (
+        <div className="kit-form">
+          {partTime}
+          <DateField
+            id="f-leaveDate"
+            label="Leave date"
+            help="Empty: no leave date. A date gives the grant pro rata by the days worked from the grant date; the shares still vest on the vest date."
+            value={config.leaveDate}
+            onChange={(v) => set({ leaveDate: v })}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
 function texts(c: GrantConfig): Record<Typed, string> {
-  return { amountEur: String(c.amountEur), shareCount: String(c.shareCount), vestYears: String(c.vestYears), averageDays: String(c.averageDays), symbol: c.symbol };
+  return { amountEur: String(c.amountEur), shareCount: String(c.shareCount), partTimePct: String(c.partTimePct), vestYears: String(c.vestYears), averageDays: String(c.averageDays), symbol: c.symbol };
 }

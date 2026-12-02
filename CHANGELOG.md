@@ -5,6 +5,14 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- A "Partial grant" switch in the settings. While it is on, a part-time percentage and a leave date give part of the full grant: the part-time share × the share of the vesting period worked, counted by days. The shares still vest on the vest date.
+
+### Changed
+- The chart is higher: its plot is as high as the milestones table.
+- Titles, labels, buttons and the grant settings use Arial; the key figures, the chart and the milestones table keep the monospace font.
+- The up and down arrows next to a gain or loss are larger.
+
 ## [0.1.3] - 2026-12-02
 
 ### Added

@@ -65,9 +65,10 @@
   --chart-loss-top: #3a0b0b;
   --chart-loss-bottom: #c8332c;
 
-  /* Type: a monospace UI font for the terminal look, on every Windows computer. Headings and labels
-     in sentence case ("Totals", not "TOTALS"). */
-  --kit-font: "Cascadia Mono", Consolas, "Courier New", monospace;
+  /* Type (D-024): Arial for text (titles, labels, buttons, the settings); the monospace font for what
+     is mostly figures (key figures, the milestones table, the chart), set in terminal.css. Headings
+     and labels in sentence case ("Totals", not "TOTALS"). */
+  --kit-font: Arial, "Helvetica Neue", Helvetica, sans-serif;
   --kit-font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
   --kit-text-2xs: 0.6875rem;
   --kit-text-xs: 0.75rem;

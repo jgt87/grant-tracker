@@ -14,8 +14,8 @@ colors:                 # one dark terminal palette (src/styles/kit/tokens.css),
   chart-plot: ["#213139", "#182121", "#081010", "#000000"]   # top to bottom (D-012)
   chart-area: ["#0493a4", "#047f91", "#073f66", "#002454", "#00093a"]   # at 85 %
 typography:
-  ui: "'Cascadia Mono', Consolas, 'Courier New', monospace"
-  mono: "'Cascadia Mono', Consolas, 'Courier New', monospace"
+  ui: "Arial, 'Helvetica Neue', Helvetica, sans-serif"   # text: titles, labels, buttons, settings (D-024)
+  mono: "'Cascadia Mono', Consolas, 'Courier New', monospace"   # figures: key figures, chart, milestones table (D-024)
   scale: [11, 12, 14, 16, 20, 26]
   roles:
     label:   { weight: 550, size: 14, line: 20 }
@@ -35,8 +35,8 @@ components:
 
 ## Overview
 Creative North Star: **"Market terminal"**. One dark page, read top to bottom: the figures, the
-chart, the milestones, the settings. Black surfaces, grey labels, white figures, blue marks, a monospace
-font and almost square corners (D-011, D-014). Numbers in Dutch format: "€ 20.000", "39,6983" (D-013). There is one theme and no theme switch.
+chart, the milestones, the settings. Black surfaces, grey labels, white figures, blue marks, Arial for text and a monospace
+font for the figures (D-024), and almost square corners (D-011, D-014). Numbers in Dutch format: "€ 20.000", "39,6983" (D-013). There is one theme and no theme switch.
 
 The screen is built from the shared UI kit (D-006): `kit-header`, `kit-panel`, `kit-figures`,
 `kit-progress`, `kit-table`, `kit-form`, `kit-notice`, `kit-badge`, `kit-trend`, and the React parts

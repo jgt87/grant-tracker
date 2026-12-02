@@ -109,6 +109,22 @@ describe("buildTimeline on real history (grant 2023-01-01, vest 2026-01-01)", ()
     expect(fractional.shares).toBe(12.5);
   });
 
+  it("scales a value by the partial grant before it buys shares (D-025)", () => {
+    // 80 % part time × 50 % of the period worked (548 of 1096 days) = 40 % of € 20.000 = € 8.000.
+    const t = buildTimeline(config({ partial: true, partTimePct: 80, leaveDate: "2024-07-02", rounding: "fractional" }), series, "2026-12-02");
+    expect(t.partial!.factor).toBeCloseTo(0.4, 12);
+    expect(t.grantedValue).toBeCloseTo(8000, 6);
+    expect(t.vestDate).toBe("2026-01-01");
+  });
+
+  it("scales a share count by the partial grant, and ignores the fields while it is off", () => {
+    const on = buildTimeline(config({ grantBy: "shares", shareCount: 25, partial: true, partTimePct: 50 }), series, "2026-12-02");
+    expect(on.shares).toBe(12.5);
+    const off = buildTimeline(config({ grantBy: "shares", shareCount: 25, partial: false, partTimePct: 50 }), series, "2026-12-02");
+    expect(off.shares).toBe(25);
+    expect(off.partial).toBeNull();
+  });
+
   it("keeps the given share count while the reference price is not known", () => {
     const t = buildTimeline(config({ grantBy: "shares", shareCount: 25 }), null, "2026-12-02");
     expect(t.shares).toBe(25);

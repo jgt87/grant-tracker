@@ -25,6 +25,8 @@ interface Props {
   host: RefObject<HTMLDivElement | null>;
   values: (number | null)[];
   granted: number;
+  /** The plot's height in px: the overlay's coordinate space matches it (ValueChart.tsx). */
+  plotHeight: number;
 }
 
 /**
@@ -32,14 +34,14 @@ interface Props {
  * at the granted line to bright teal at the top of the plot; red below it for a loss, from dark at the
  * granted line to bright red at zero. Laid over the kit's plot box (terminal.css).
  */
-export function GrantBands({ host, values, granted }: Props) {
+export function GrantBands({ host, values, granted, plotHeight }: Props) {
   const axis = useAxis(host, values);
   const toY = axis ? axisFromTwoPoints(axis.zeroY, granted, axis.grantedY) : null;
   if (!axis || !toY) return null;
   const gain = bandPath(values, granted, toY, "gain");
   const loss = bandPath(values, granted, toY, "loss");
   return (
-    <svg className="grant-chart__bands" viewBox="0 0 100 260" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <svg className="grant-chart__bands" viewBox={`0 0 100 ${plotHeight}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="grant-gain-fill" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={axis.grantedY}>
           {GAIN_STOPS.map((stop) => (

@@ -29,7 +29,7 @@
   top: 12px;
   left: calc(var(--grant-chart-inset) + 44px);
   width: calc(100% - var(--grant-chart-inset) - 60px);
-  height: calc(300px - 40px);
+  height: var(--grant-plot-height);   /* set by ValueChart.tsx from its chart height */
   overflow: visible;
   pointer-events: none;
 }
@@ -78,6 +78,18 @@
 .grant-switch:hover > span:not(.is-on) { color: var(--kit-text); }
 .grant-switch:focus-visible { outline: none; box-shadow: var(--kit-focus); }
 @media (prefers-reduced-motion: reduce) { .grant-switch::before { transition: none; } }
+
+/* design: the up and down arrows of a gain or loss are drawn larger than the kit's 0.8em, so they read
+   at a glance; they still fit the 2 ch the milestones columns keep for them (TREND_MARK). */
+.kit-trend::before { font-size: 1.25em; line-height: 1; }
+
+/* design: D-024 the monospace font where the text is mostly figures: the key figures and their notes,
+   the chart (axis, read-out), and the whole milestones table (its column widths count in ch). */
+.kit-figure__value,
+.kit-figure__note,
+.kit-figures .kit-trend,
+.grant-chart .kit-chart,
+.milestones-table { font-family: var(--kit-font-mono); }
 
 /* The milestones table takes its column widths from its colgroup (D-021, milestoneColumns.ts): equal
    gaps between the columns. Its box is a size container, so the widths can use 100cqw. Only on a

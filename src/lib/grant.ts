@@ -1,5 +1,6 @@
 import type { GrantConfig } from "./config";
 import { addDays, addYears, daysBetween } from "./dates";
+import { grantFactor, partialGrant, type PartialGrant } from "./partialGrant";
 import { priceOnOrBefore, type PricePoint, type PriceSeries } from "./prices";
 
 export type Phase = "pending" | "vesting" | "vested";
@@ -39,6 +40,8 @@ export interface Timeline {
   grantDate: string;
   vestDate: string;
   reference: Reference | null;
+  /** The partial grant in use (D-025), or null for the full grant. */
+  partial: PartialGrant | null;
   shares: number;
   /**
    * What the shares were worth at the reference price: the base for gain and loss. With whole
@@ -113,11 +116,12 @@ export function referencePrice(config: GrantConfig, prices: readonly PricePoint[
 
 /**
  * The granted share count: the count itself for a grant given in shares (D-023), else the value
- * converted at the reference price (0 while that price is not known).
+ * converted at the reference price (0 while that price is not known). `factor` is the partial
+ * grant (D-025): it scales the count or the value before the conversion.
  */
-export function grantedShares(config: GrantConfig, reference: Reference | null): number {
-  if (config.grantBy === "shares") return config.shareCount;
-  return reference ? shareCount(config.amountEur, reference.price, config.rounding) : 0;
+export function grantedShares(config: GrantConfig, reference: Reference | null, factor = 1): number {
+  if (config.grantBy === "shares") return config.shareCount * factor;
+  return reference ? shareCount(config.amountEur * factor, reference.price, config.rounding) : 0;
 }
 
 export function shareCount(amountEur: number, price: number, rounding: GrantConfig["rounding"]): number {
@@ -208,7 +212,8 @@ export function buildTimeline(config: GrantConfig, series: PriceSeries | null, t
   const phase = phaseOn(asOf, config.grantDate, vest);
   const prices = series?.prices ?? [];
   const reference = fixedPrice ? fixedReference(config, fixedPrice) : referencePrice(config, prices, asOf);
-  const shares = grantedShares(config, reference);
+  const partial = partialGrant(config, vest);
+  const shares = grantedShares(config, reference, grantFactor(partial));
   const points = phase === "pending" ? [] : timelinePoints(config, series, asOf, vest, shares);
   const latest = latestPoint(points, prices, asOf, shares);
   const total = latest ? pointTotal(latest, config.includeDividends) : null;
@@ -221,6 +226,7 @@ export function buildTimeline(config: GrantConfig, series: PriceSeries | null, t
     grantDate: config.grantDate,
     vestDate: vest,
     reference,
+    partial,
     shares,
     points,
     latest,
