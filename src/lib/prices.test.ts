@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chartUrl, fetchPrices, parseChart, priceOnOrBefore } from "./prices";
+import { chartUrl, FETCH_TIMEOUT_MS, fetchPrices, parseChart, priceOnOrBefore } from "./prices";
 
 // Invented answer in the chart API's shape: 09:00 CET opening timestamps, gmtoffset 3600.
 const answer = {
@@ -75,6 +75,19 @@ describe("fetchPrices", () => {
   it("throws on an HTTP error", async () => {
     const fake = (async () => new Response("", { status: 502 })) as typeof fetch;
     await expect(fetchPrices("TEST.AS", "2024-01-01", "2024-01-05", fake)).rejects.toThrow(/HTTP 502/);
+  });
+  it("gives up when the price source does not answer in time", async () => {
+    // Answers only when the request is cancelled, as fetch does when its signal fires.
+    const silent = ((_url: string, init?: RequestInit) =>
+      new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal?.reason)))) as typeof fetch;
+    await expect(fetchPrices("TEST.AS", "2024-01-01", "2024-01-05", silent, 1000)).rejects.toThrow("The price source did not answer within 1 second.");
+    expect(FETCH_TIMEOUT_MS).toBe(15_000);
+  });
+  it("passes on other network errors as they are", async () => {
+    const down = (async () => {
+      throw new TypeError("Failed to fetch");
+    }) as typeof fetch;
+    await expect(fetchPrices("TEST.AS", "2024-01-01", "2024-01-05", down)).rejects.toThrow("Failed to fetch");
   });
 });
 

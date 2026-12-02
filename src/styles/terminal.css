@@ -135,3 +135,10 @@
   .kit-table-wrap > .kit-table { font-size: var(--kit-text-2xs); }
   .kit-table-wrap > .kit-table :is(th, td) { padding-inline: var(--kit-space-1); }
 }
+
+/* design: the change vs the granted value is 3 cells under one header (D-021), so the arrows, the
+   amounts and the percentages each line up. The arrow sits at the end of its cell and the amount has
+   1 ch before it (ARROW_GAP), so the arrow stands 1 ch before the widest amount (milestoneColWidths).
+   After the narrow-screen rule above, which it overrides. */
+.milestones-table td.milestones-table__arrow { padding-inline-end: 0; }
+.milestones-table td.milestones-table__amount { padding-inline-start: 1ch; }

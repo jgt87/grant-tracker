@@ -1,4 +1,5 @@
 import { toUnixSeconds } from "./dates";
+import { formatCount } from "./format";
 
 export interface PricePoint {
   /** Trading day in the exchange's time zone. */
@@ -129,15 +130,30 @@ function readDividends(result: Record<string, unknown>, gmtOffset: number): Divi
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/**
+ * The longest wait for the price source. Without a limit a source that takes the request but never
+ * answers kept "Loading prices" on screen for minutes; past the limit the saved prices stay and the
+ * notice says why (operator, 2026-12-02).
+ */
+export const FETCH_TIMEOUT_MS = 15_000;
+
+const isTimeout = (e: unknown): boolean => e instanceof DOMException && (e.name === "TimeoutError" || e.name === "AbortError");
+
 export async function fetchPrices(
   symbol: string,
   from: string,
   to: string,
   fetchImpl: typeof fetch = fetch,
+  timeoutMs: number = FETCH_TIMEOUT_MS,
 ): Promise<PriceSeries> {
-  const response = await fetchImpl(chartUrl(symbol, from, to));
-  if (!response.ok) throw new Error(`The price source answered with HTTP ${response.status}.`);
-  return parseChart(await response.json(), from, new Date().toISOString());
+  try {
+    const response = await fetchImpl(chartUrl(symbol, from, to), { signal: AbortSignal.timeout(timeoutMs) });
+    if (!response.ok) throw new Error(`The price source answered with HTTP ${response.status}.`);
+    return parseChart(await response.json(), from, new Date().toISOString());
+  } catch (e) {
+    if (isTimeout(e)) throw new Error(`The price source did not answer within ${formatCount(Math.round(timeoutMs / 1000), "second")}.`);
+    throw e;
+  }
 }
 
 /** Last price on or before `date`, or null. Prices must be sorted. */

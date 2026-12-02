@@ -3,7 +3,17 @@ import fixture from "../test-data/asml-chart.json";
 import { DEFAULT_CONFIG } from "./config";
 import { buildTimeline } from "./grant";
 import { parseChart } from "./prices";
-import { partialLine } from "./summaryWording";
+import { partialLine, referenceSource } from "./summaryWording";
+
+describe("referenceSource", () => {
+  const ref = { price: 600, fromDate: "2022-12-30", toDate: "2022-12-30", estimate: false };
+  it("names the close, the average or the fixed price, and marks an estimate", () => {
+    expect(referenceSource(ref)).toBe("close of 30 Dec 2022");
+    expect(referenceSource({ ...ref, fromDate: "2022-12-01" })).toBe("average 1 Dec 2022 to 30 Dec 2022");
+    expect(referenceSource({ ...ref, fromDate: "2022-12-01", fixed: true })).toBe("fixed grant price of 30 Dec 2022");
+    expect(referenceSource({ ...ref, estimate: true })).toBe("close of 30 Dec 2022 (estimate)");
+  });
+});
 
 describe("partialLine", () => {
   it("names the share of the full grant and the factors that are not 1", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { columnWidths, longestPerColumn } from "./milestoneColumns";
+import { ARROW_GAP, columnWidths, longestPerColumn, milestoneColWidths, TREND_MARK } from "./milestoneColumns";
 
 describe("longestPerColumn", () => {
   it("takes the longest text per column over all rows, plus the extra marks", () => {
@@ -29,5 +29,23 @@ describe("columnWidths", () => {
   it("handles no columns and one column", () => {
     expect(columnWidths([])).toEqual([]);
     expect(columnWidths([5])).toEqual(["calc(5ch + 2 * var(--kit-space-3))"]);
+  });
+});
+
+describe("milestoneColWidths", () => {
+  const headers = ["Milestone", "Date", "Close", "Value", "Change vs granted value"];
+  const amountCol = (n: number) => `calc(${n + ARROW_GAP}ch + var(--kit-space-3))`;
+
+  it("shares the free width over the arrow with the amount, and over the percentage, as over the other columns", () => {
+    const cells = [["Latest", "1 Dec 2026", "€ 1.000,00", "€ 60.000", "+€ 1.234.567.890", "+12.345,6%"]];
+    const w = milestoneColWidths(headers, cells);
+    const even = columnWidths([9, 10, 10, 8, TREND_MARK + 16, 10]);
+    expect(w).toEqual([...even.slice(0, 4), `calc(${even[4]} - ${amountCol(16)})`, amountCol(16), even[5]]);
+  });
+
+  it("does not count the header that spans the change, so it never makes the gaps uneven", () => {
+    const cells = [["Grant", "2 Jan 2023", "€ 516,90", "€ 20.000", "€ 0", "0,0%"]];
+    const even = columnWidths([9, 10, 8, 8, TREND_MARK + 3, 4]);
+    expect(milestoneColWidths(headers, cells)).toEqual([...even.slice(0, 4), `calc(${even[4]} - ${amountCol(3)})`, amountCol(3), even[5]]);
   });
 });

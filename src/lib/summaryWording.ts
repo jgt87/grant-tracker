@@ -1,7 +1,21 @@
 import { daysBetween } from "./dates";
 import { formatCount, formatDate, formatPct } from "./format";
-import type { Timeline } from "./grant";
+import type { Reference, Timeline } from "./grant";
 import type { PartialGrant } from "./partialGrant";
+
+/**
+ * Where the share count's price comes from, for the note under the share count: "fixed grant price
+ * of 1 Jan 2027", "close of 30 Dec 2022" or "average 1 Dec 2022 to 30 Dec 2022", with " (estimate)"
+ * when the price is not there yet on the view date.
+ */
+export function referenceSource(r: Reference): string {
+  const source = r.fixed
+    ? `fixed grant price of ${formatDate(r.toDate)}`
+    : r.fromDate === r.toDate
+      ? `close of ${formatDate(r.toDate)}`
+      : `average ${formatDate(r.fromDate)} to ${formatDate(r.toDate)}`;
+  return r.estimate ? `${source} (estimate)` : source;
+}
 
 /**
  * The line under the share count for a partial grant (D-025), or null for the full grant:
@@ -31,10 +45,20 @@ const TREND_CLASS = {
   flat: "kit-trend kit-trend--flat",
 } as const;
 
+/** The colour of a change's text without the arrow, where the arrow has a cell of its own. */
+const TREND_COLOR = { up: "kit-trend--good", down: "kit-trend--bad", flat: "kit-muted" } as const;
+
+const trendOf = (change: number | null): keyof typeof TREND_CLASS =>
+  change === null || change === 0 ? "flat" : change > 0 ? "up" : "down";
+
 /** The kit's trend classes for a change in euros; null (no change known) reads as flat. */
 export function trendClass(change: number | null): string {
-  if (change === null || change === 0) return TREND_CLASS.flat;
-  return change > 0 ? TREND_CLASS.up : TREND_CLASS.down;
+  return TREND_CLASS[trendOf(change)];
+}
+
+/** The colour class for a change's text when the arrow is drawn apart (the milestones table). */
+export function trendColorClass(change: number | null): string {
+  return TREND_COLOR[trendOf(change)];
 }
 
 /** The words on the summary figures for each phase; the meaning never rests on colour. */

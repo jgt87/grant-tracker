@@ -27,5 +27,8 @@ Updated: 2026-12-02. Status values: `todo` / `done (code)` / `verified` / `unver
 | 21 | Milestones change column at the table text size | verified | font sizes measured in the browser on :5190 (all 14 px, no overflow), 2026-12-02 |
 | 22 | Release v0.1.6 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit; live site has the fix, 2026-12-02 |
 | 23 | Table text size fix moved into the shared kit; [table-text] design check | verified | all checks pass, design checks 20 of 20; trend 14 px in the table, 12 px in the figures, 2026-12-02 |
+| 24 | Milestones row logic and the price-source wording in tested pure modules; component tests | verified | rendered HTML equal to snapshots of the code before the move; all checks pass, 2026-12-02 |
+| 25 | Milestones change in 3 aligned cells; Grant row as the 0 % baseline; anniversary rows "N years since grant" | verified | gaps between texts measured in the browser on :5190 (1440 px: 125–127 px; 864 px: 55–58 px), all checks pass, 2026-12-02 |
+| 26 | 15-second limit on the price download | verified | unit test with a source that never answers; all checks pass, 2026-12-02 |
 
 Current blocker: none.

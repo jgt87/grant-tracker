@@ -2,8 +2,7 @@ import type { GrantConfig } from "../lib/config";
 import { formatDate, formatMoney, formatMoneySigned, formatPctSigned, formatShares } from "../lib/format";
 import type { Reference, Timeline } from "../lib/grant";
 import { grantFactor } from "../lib/partialGrant";
-import { partialLine } from "../lib/summaryWording";
-import { summaryWording, type SummaryWording } from "../lib/summaryWording";
+import { partialLine, referenceSource, summaryWording, type SummaryWording } from "../lib/summaryWording";
 import { Loading } from "../styles/kit/react/Loading";
 
 interface Props {
@@ -76,18 +75,12 @@ function SharesFigure({ shares, reference, currency, partial }: { shares: number
       </div>
     );
   }
-  const source = reference.fixed
-    ? `fixed grant price of ${formatDate(reference.toDate)}`
-    : reference.fromDate === reference.toDate
-      ? `close of ${formatDate(reference.toDate)}`
-      : `average ${formatDate(reference.fromDate)} to ${formatDate(reference.toDate)}`;
   return (
     <div>
       <div className="kit-figure__label">Shares</div>
       <div className="kit-figure__value">{formatShares(shares)}</div>
       <div className="kit-figure__note">
-        at {formatMoney(reference.price, currency)}, {source}
-        {reference.estimate ? " (estimate)" : ""}
+        at {formatMoney(reference.price, currency)}, {referenceSource(reference)}
       </div>
       {partial && <div className="kit-figure__note">{partial}</div>}
     </div>

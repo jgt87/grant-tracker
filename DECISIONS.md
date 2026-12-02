@@ -182,7 +182,7 @@ An entry looks like this (indented here, so it is not read as one):
 - Date: 2026-12-02
 - By: operator (the aim); agent (the method)
 - Intent: The columns look evenly spaced, also where the text changes from left-aligned to right-aligned.
-- Decision: The first column (the milestone name) is left-aligned and as wide as its longest text; the date and the figures are right-aligned. Each of those columns is its longest text plus an equal share of the free width, so every gap between two columns is the same (`milestoneColumns.ts`, widths in `ch` and `cqw` on the table's `<col>` elements). Below 52rem the columns size to their content, as the kit's table does.
+- Decision: The first column (the milestone name) is left-aligned and as wide as its longest text; the date and the figures are right-aligned. Each of those columns is its longest text plus an equal share of the free width, so every gap between two columns is the same (`milestoneColumns.ts`, widths in `ch` and `cqw` on the table's `<col>` elements). Below 52rem the columns size to their content, as the kit's table does. The change vs the granted value is 3 cells under one header (the trend arrow, the amount, the percentage; operator, 2026-12-02), so each lines up: for the equal gaps the group counts as one column, and inside it the arrow has 2 ch, the percentage 1 ch before it and the amount the rest (`milestoneColWidths`). The Grant row is the baseline: the reference price, the granted value and a change of 0 (operator, 2026-12-02; `milestoneRows.ts`).
 - Revisit when: the table gets more or other columns.
 
 ## D-022 Texts and amounts follow the share symbol entered — active

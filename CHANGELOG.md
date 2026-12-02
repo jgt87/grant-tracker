@@ -5,6 +5,15 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Milestones table: the change vs the granted value is in 3 cells under one header (arrow, amount, percentage), so each lines up in its own column; the percentage has no brackets.
+- Milestones table: the "Close" column is now "Share price", as the Grant row shows the grant's reference price.
+- Milestones table: the anniversary rows read "1 year since grant" and "2 years since grant" instead of "Year 1" and "Year 2", as their change counts from the grant (not year to date or year on year).
+- Milestones table: the Grant row is the baseline: the grant's reference price, the granted value and a change of 0 %, not the first trading day's close.
+
+### Fixed
+- When the price source does not answer within 15 seconds, the download stops and the "Prices not updated" notice shows, with the saved prices kept; before, "Loading prices" could stay for minutes.
+
 ## [0.1.6] - 2026-12-02
 
 ### Fixed

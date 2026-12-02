@@ -1,5 +1,6 @@
 import type { GrantConfig } from "./config";
 import { addDays, addYears, daysBetween } from "./dates";
+import { formatCount } from "./format";
 import { grantFactor, partialGrant, type PartialGrant } from "./partialGrant";
 import { priceOnOrBefore, type PricePoint, type PriceSeries } from "./prices";
 
@@ -175,7 +176,9 @@ function milestonesOf(config: GrantConfig, points: readonly TimelinePoint[], asO
   const milestones: Milestone[] = [{ label: "Grant", date: config.grantDate, point: points[0] ?? null }];
   for (let y = 1; y <= config.vestYears; y++) {
     const date = addYears(config.grantDate, y);
-    const label = y === config.vestYears ? "Vest" : `Year ${y}`;
+    // The values and their changes count from the grant, not from the year before or from 1 January
+    // (operator, 2026-12-02: "Year 1" read as year to date or year on year), so the label says so.
+    const label = y === config.vestYears ? "Vest" : `${formatCount(y, "year")} since grant`;
     // The value on an anniversary is the last close before it (the day itself may be a holiday).
     const point = date <= asOf ? (pointAt(points, addDays(date, -1)) ?? pointAt(points, date)) : null;
     milestones.push({ label, date, point });
