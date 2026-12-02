@@ -3,6 +3,8 @@ import { isIsoDate, localToday } from "./dates";
 
 export type ReferencePrice = "close-before" | "close-on-or-after" | "average-before";
 export type Rounding = "floor" | "fractional";
+/** How the grant is given: as a value (converted to shares) or as a share count (D-023). */
+export type GrantBy = "amount" | "shares";
 
 export interface GrantConfig {
   /** Ticker at the price source, e.g. ASML.AS (Euronext Amsterdam, EUR). */
@@ -12,6 +14,10 @@ export interface GrantConfig {
    * price. The key keeps its first name, so settings saved in browsers still load.
    */
   amountEur: number;
+  /** Whether the grant is the value above or the share count below (D-023). */
+  grantBy: GrantBy;
+  /** The granted share count, used when `grantBy` is "shares"; its value is set by the reference price. */
+  shareCount: number;
   /** Grant date, YYYY-MM-DD. */
   grantDate: string;
   /** Years from grant date to vest date. */
@@ -30,6 +36,7 @@ export interface GrantConfig {
 
 const REFERENCE_PRICES: readonly ReferencePrice[] = ["close-before", "close-on-or-after", "average-before"];
 const ROUNDINGS: readonly Rounding[] = ["floor", "fractional"];
+const GRANT_BYS: readonly GrantBy[] = ["amount", "shares"];
 
 const STORAGE_KEY = "grant-tracker:config";
 
@@ -52,6 +59,8 @@ export function normalizeConfig(raw: unknown, base: GrantConfig | null): GrantCo
   const b: GrantConfig = base ?? {
     symbol: "ASML.AS",
     amountEur: 20000,
+    grantBy: "amount",
+    shareCount: 40,
     grantDate: "2027-01-01",
     vestYears: 3,
     referencePrice: "close-before",
@@ -63,6 +72,8 @@ export function normalizeConfig(raw: unknown, base: GrantConfig | null): GrantCo
   return {
     symbol: pick(r.symbol, isSymbol, b.symbol).toUpperCase(),
     amountEur: pick(r.amountEur, isPositive, b.amountEur),
+    grantBy: pick(r.grantBy, isOneOf(GRANT_BYS), b.grantBy),
+    shareCount: pick(r.shareCount, isPositive, b.shareCount),
     grantDate: pick(r.grantDate, isIsoDate, b.grantDate),
     vestYears: pick(r.vestYears, isWholeIn(1, 10), b.vestYears),
     referencePrice: pick(r.referencePrice, isOneOf(REFERENCE_PRICES), b.referencePrice),

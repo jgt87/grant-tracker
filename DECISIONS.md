@@ -191,3 +191,10 @@ An entry looks like this (indented here, so it is not read as one):
 - Intent: The page works for any share, not only ASML: every name and amount follows the symbol in the settings.
 - Decision: The price source's answer for the symbol gives its name, exchange and currency (`parseChart`, `instrument.ts`). The page heading is "<name> grant tracker", the browser tab "<symbol> grant tracker", the amount field "Grant value in <currency>", the symbol help says what the symbol is, and every amount, the chart axis and the CSV column labels use that currency (`formatMoney`). Prices quoted in hundredths (GBp, ZAc, ILA) are turned into the main unit. The grant value is in the share's own currency: there is no currency conversion. Until the symbol's prices load, the symbol stands in for the name and EUR is used. The config key stays `amountEur`, so saved settings still load. A series cached before names were kept (no `codec: 2`) is downloaded again.
 - Revisit when: a grant is given in one currency for a share that trades in another.
+
+## D-023 A grant given as a value or as a share count — active
+- Date: 2026-12-02
+- By: operator
+- Intent: A grant letter can name a value or a number of shares; the tracker handles both.
+- Decision: "Grant given as" in the settings: "A value" (the default, `grantBy: "amount"`, 20.000) or "A number of shares" (`grantBy: "shares"`, `shareCount`, default 40, fractions allowed). For a value, the share count is the value at the reference price, as before (D-008). For a share count, the count is used as given and the granted value is the count × the reference price (the same price rule, or `realGrantPrice`); gain and loss are measured from it (D-003). The whole-or-fractional choice applies only to a value and is hidden for a share count; the price rule is labelled "Price for the granted value" then. Both fields keep their values when the choice changes back.
+- Revisit when: a grant letter names both a value and a share count.

@@ -19,7 +19,7 @@ export function Summary({ timeline: t, config, currency, loading }: Props) {
     <section className="kit-panel" aria-label="Summary">
       <div className="kit-figures">
         <ValueFigure t={t} words={words} currency={currency} loading={loading} />
-        <ChangeFigure t={t} words={words} currency={currency} amount={config.amountEur} />
+        <ChangeFigure t={t} words={words} currency={currency} amount={config.grantBy === "amount" ? config.amountEur : null} />
         <SharesFigure shares={t.shares} reference={t.reference} currency={currency} />
         <PhaseFigure t={t} words={words} />
       </div>
@@ -42,7 +42,8 @@ function ValueFigure({ t, words, currency, loading }: { t: Timeline; words: Summ
   );
 }
 
-function ChangeFigure({ t, words, currency, amount }: { t: Timeline; words: SummaryWording; currency: string; amount: number }) {
+/** `amount` is the granted value for a grant given as a value, else null (no "buys no whole share" note). */
+function ChangeFigure({ t, words, currency, amount }: { t: Timeline; words: SummaryWording; currency: string; amount: number | null }) {
   return (
     <div>
       <div className="kit-figure__label">Change since grant</div>
@@ -52,7 +53,7 @@ function ChangeFigure({ t, words, currency, amount }: { t: Timeline; words: Summ
           {formatPctSigned(t.gainPct)} on {formatMoney(t.grantedValue, currency, true)} {words.gainWord}
         </span>
       )}
-      {t.reference && amount - t.grantedValue >= 1 && (
+      {t.reference && amount !== null && amount - t.grantedValue >= 1 && (
         <div className="kit-figure__note">
           {formatMoney(amount - t.grantedValue, currency, true)} of the {formatMoney(amount, currency, true)} buys no whole share
         </div>
@@ -66,7 +67,8 @@ function SharesFigure({ shares, reference, currency }: { shares: number; referen
     return (
       <div>
         <div className="kit-figure__label">Shares</div>
-        <div className="kit-figure__value">—</div>
+        <div className="kit-figure__value">{shares > 0 ? formatShares(shares) : "—"}</div>
+        {shares > 0 && <div className="kit-figure__note">no price for the grant date yet</div>}
       </div>
     );
   }

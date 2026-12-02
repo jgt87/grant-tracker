@@ -99,6 +99,22 @@ describe("buildTimeline on real history (grant 2023-01-01, vest 2026-01-01)", ()
     expect(t.gainEur).toBeCloseTo(0, 6);
   });
 
+  it("takes a share count as given and values it at the reference price (D-023)", () => {
+    const t = buildTimeline(config({ grantBy: "shares", shareCount: 25, amountEur: 999 }), series, "2026-12-02");
+    expect(t.shares).toBe(25);
+    // The reference price is the 2022 close of 503.80; the amount is not used.
+    expect(t.grantedValue).toBeCloseTo(25 * 503.8, 6);
+    expect(t.total).toBeCloseTo(25 * t.latest!.close, 6);
+    const fractional = buildTimeline(config({ grantBy: "shares", shareCount: 12.5, rounding: "floor" }), series, "2026-12-02");
+    expect(fractional.shares).toBe(12.5);
+  });
+
+  it("keeps the given share count while the reference price is not known", () => {
+    const t = buildTimeline(config({ grantBy: "shares", shareCount: 25 }), null, "2026-12-02");
+    expect(t.shares).toBe(25);
+    expect(t.grantedValue).toBe(0);
+  });
+
   it("shows the vesting phase on a date in the middle", () => {
     const t = buildTimeline(config({ asOf: "2024-07-01" }), series, "2026-12-02");
     expect(t.phase).toBe("vesting");

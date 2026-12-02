@@ -5,6 +5,9 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- "Grant given as" in the settings: a value (the default) or a number of shares. For a number of shares, the granted value is the share count at the price on the grant date, and gain and loss are measured from it.
+
 ## [0.1.2] - 2026-12-02
 
 ### Changed

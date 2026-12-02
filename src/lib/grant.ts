@@ -111,6 +111,15 @@ export function referencePrice(config: GrantConfig, prices: readonly PricePoint[
   };
 }
 
+/**
+ * The granted share count: the count itself for a grant given in shares (D-023), else the value
+ * converted at the reference price (0 while that price is not known).
+ */
+export function grantedShares(config: GrantConfig, reference: Reference | null): number {
+  if (config.grantBy === "shares") return config.shareCount;
+  return reference ? shareCount(config.amountEur, reference.price, config.rounding) : 0;
+}
+
 export function shareCount(amountEur: number, price: number, rounding: GrantConfig["rounding"]): number {
   if (!(price > 0)) return 0;
   const exact = amountEur / price;
@@ -199,7 +208,7 @@ export function buildTimeline(config: GrantConfig, series: PriceSeries | null, t
   const phase = phaseOn(asOf, config.grantDate, vest);
   const prices = series?.prices ?? [];
   const reference = fixedPrice ? fixedReference(config, fixedPrice) : referencePrice(config, prices, asOf);
-  const shares = reference ? shareCount(config.amountEur, reference.price, config.rounding) : 0;
+  const shares = grantedShares(config, reference);
   const points = phase === "pending" ? [] : timelinePoints(config, series, asOf, vest, shares);
   const latest = latestPoint(points, prices, asOf, shares);
   const total = latest ? pointTotal(latest, config.includeDividends) : null;
