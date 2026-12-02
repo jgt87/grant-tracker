@@ -1,11 +1,11 @@
 {
   "name": "grant-tracker",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || echo commit-msg hook: after git init, run npm run prepare",
-    "dev":"vite",
+    "dev": "vite",
     "build": "tsc -b && vite build && node scripts/check-gzip-budget.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",

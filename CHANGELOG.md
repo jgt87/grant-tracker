@@ -5,6 +5,8 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
 ### Changed
 - One dark terminal theme: black screen, grey labels, white figures, blue marks in the chart's blue, monospace font; the light/dark switch is gone.
 - The value chart follows a market terminal's line chart: a 1 px white line, a dark slate to black plot background, and a dotted line at each quarterly close.
@@ -34,3 +36,4 @@ versions follow [SemVer](https://semver.org/).
 - Pending-grant view: an estimate at the latest price and a count of days until the grant.
 - Screen built from the shared UI kit.
 - Tests on real ASML closes from October 2022 to November 2026.
+
