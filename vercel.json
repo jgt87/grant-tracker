@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/yahoo/v8/finance/chart/:symbol", "destination": "/api/chart?symbol=:symbol" }
+  ]
+}

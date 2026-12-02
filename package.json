@@ -9,7 +9,7 @@
     "build": "tsc -b && vite build && node scripts/check-gzip-budget.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest run && node --test tools/injection.check.mjs tools/project-rules.check.mjs tools/stack-rules.check.mjs tools/ui-rules.check.mjs",
+    "test": "vitest run && node --test tools/injection.check.mjs tools/project-rules.check.mjs tools/stack-rules.check.mjs tools/ui-rules.check.mjs api/chart.check.mjs",
     "lint": "node scripts/check-code-size.mjs",
     "test:watch": "vitest",
     "smoke": "node scripts/smoke.mjs",

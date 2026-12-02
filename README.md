@@ -33,8 +33,9 @@ the grant letter); on the real grant date it replaces the price rule. No `.env` 
 
 ## Privacy
 Settings and prices stay in this browser's localStorage. The only request that leaves this
-computer is the daily price download for the share symbol, through the local dev or preview server
-to Yahoo Finance. The page needs that server: a static host has no price proxy.
+computer is the daily price download for the share symbol, to Yahoo Finance: locally through the
+dev or preview server, on Vercel through the function `api/chart.js` (`vercel.json` rewrites
+`/yahoo/v8/finance/chart/<symbol>` to it). Another static host needs its own price route.
 
 ## Project layout
 ```
@@ -45,6 +46,7 @@ src/data         default settings
 src/styles/kit   copy of the shared UI kit (styles, charts, React parts)
 src/test-data    real ASML daily closes for the tests
 scripts/         smoke, fixture download, kit icons, tooling
+api/chart.js     price route for the Vercel deployment (+ chart.check.mjs)
 ```
 
 ## Tests

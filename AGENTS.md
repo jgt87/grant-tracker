@@ -28,6 +28,7 @@ right, or `grantDate` in `src/data/default-grant.json`).
 
 ## Architecture
 - `src/lib/grant.ts` — all grant maths: reference price, share count, phase (pending / vesting / vested), daily values, dividends, milestones. Pure; `buildTimeline` is the one entry.
+- `api/chart.js` + `vercel.json` — the price route on Vercel: forwards only one symbol's daily chart (checked symbol, whitelisted parameters), cached 1 hour at the edge. Locally `vite.config.ts` does the same.
 - `src/lib/prices.ts` — reads the chart API answer into `PriceSeries`; `priceCache.ts` keeps it in localStorage; `src/hooks/usePrices.ts` joins both.
 - `src/lib/config.ts` + `src/data/default-grant.json` — settings, their validation and defaults; `REAL_GRANT_DATE` decides which half of the header toggle is selected.
 - `src/components/` — screen parts in shared-kit markup; no logic beyond layout.
@@ -45,6 +46,7 @@ Each line: rule — reason (incident, YYYY-MM-DD). Append, don't rewrite.
 - Preview runs on 5191, not 4190 — browsers block 4190 (bad-ports check, 2026-12-02).
 - The kit's `.kit-form` is itself a column grid; put fields straight in it — a `kit-grid` inside it stays one narrow column (2026-12-02).
 - The Yahoo answer can repeat the running day; `parseChart` keeps the last close per date — else the latest day counts twice (2026-12-02).
+- A deployed build needs a price route of its own; the Vite proxy exists only in dev and preview — the Vercel site showed "No prices for this period yet" (2026-12-02).
 
 ## House rules
 - Every user-relevant change gets a line in `CHANGELOG.md` under `Unreleased`, in the same change.

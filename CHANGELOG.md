@@ -15,6 +15,9 @@ versions follow [SemVer](https://semver.org/).
 - Gain and loss show in green and red, next to their sign, arrow and word.
 - Fractional shares are the default share count; settings saved with the old whole-share default move to fractional shares.
 
+### Fixed
+- The site deployed on Vercel shows prices: a Vercel function now forwards the daily price download.
+
 ### Added
 - A fixed price for the real grant (`realGrantPrice` in `src/data/default-grant.json`), used instead of the price rule once set.
 - Project scaffold (web-react: React 19 + TypeScript + Vite + Tailwind v4 web app) with tests, CI and release script.
