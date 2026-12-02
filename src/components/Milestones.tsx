@@ -18,8 +18,16 @@ export function Milestones({ timeline: t, config }: Props) {
   ];
   return (
     <div className="kit-table-wrap">
-      <table className="kit-table">
+      <table className="kit-table milestones-table">
         <caption className="kit-sr-only">Grant value at each milestone</caption>
+        {/* design: fixed column shares, so the figures spread evenly instead of the last column taking the rest */}
+        <colgroup>
+          <col style={{ width: "16%" }} />
+          <col style={{ width: "18%" }} />
+          <col style={{ width: "18%" }} />
+          <col style={{ width: "18%" }} />
+          <col style={{ width: "30%" }} />
+        </colgroup>
         <thead>
           <tr>
             <th scope="col">Milestone</th>

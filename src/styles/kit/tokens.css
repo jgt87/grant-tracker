@@ -1,6 +1,6 @@
 /*
   UI kit tokens for this project: one dark terminal palette (D-011), no light theme and no theme
-  switch. Black surfaces, grey labels, white figures, amber marks, green and red only for gain and
+  switch. Black surfaces, grey labels, white figures, blue marks, green and red only for gain and
   loss (always with a sign and a word). Restyle by changing these values only; the components in
   kit.css follow. Built from the kit's neutral tokens; only the colour values and the UI font differ.
 */
@@ -11,11 +11,11 @@
   --kit-gradient: linear-gradient(45deg, var(--kit-gradient-from) 0%, var(--kit-gradient-to) 100%);   /* design: the kit's one gradient, for the header band */
   --kit-on-gradient: #ededee;
 
-  --kit-accent: #ffa028;   /* design: D-014 amber stays on marks only (progress, focus, primary button); text is grey and white */
+  --kit-accent: #0493a4;   /* design: D-020 the chart's gain blue (--chart-area-0), on marks only (progress, focus, primary button, toggle); text is grey and white */
   --kit-title: #ededee;
   --kit-icon: #ededee;
   --kit-accent-hover: color-mix(in srgb, var(--kit-accent) 80%, white);
-  --kit-accent-soft: #2e1f08;
+  --kit-accent-soft: #002454;   /* design: D-020 the gain band's 80 % stop */
   --kit-on-accent: #000000;
   --kit-accent-2: #4aa3ff;
   /* Tints of the accent for surfaces (the accent at 8, 16 and 32 % over the surface): a hovered row,

@@ -127,7 +127,7 @@ An entry looks like this (indented here, so it is not read as one):
 - Decision: `Intl` locale `nl-NL` for money ("€ 20.000", "€ 1.210,60"), percentages ("+12,3%") and share counts ("39,6983"), in `src/lib/format.ts`. The text stays English, and dates stay `en-GB` ("2 Jan 2023").
 - Revisit when: the operator wants Dutch text or Dutch dates too.
 
-## D-014 Text colours of the earlier dark theme — active
+## D-014 Text colours of the earlier dark theme — active (the amber accent replaced by D-020)
 - Date: 2026-12-02
 - By: operator
 - Intent: Labels and titles read calmly; the terminal colours stay in the chart and the marks.
@@ -170,3 +170,10 @@ An entry looks like this (indented here, so it is not read as one):
 - Intent: Take the daily figures into a spreadsheet.
 - Decision: "Export CSV" in the head of the chart panel saves one row per trading day, the same days as the chart (up to the view date): date, close, shares, value, dividends since the grant, total, and the change against the granted value in euros and per cent. The file is for a Dutch spreadsheet (D-013): ";" between values, a decimal comma, no thousands separator, ISO dates, UTF-8 with a byte order mark. Built by `csvExport.ts`; written by the kit's `toCsv` and `download` (`kit-data.js`, loaded on the first click). Nothing is uploaded. Hidden while the grant has no closes.
 - Revisit when: the operator wants a comma-separated file or other columns.
+
+## D-020 Blue accent from the chart instead of amber — active
+- Date: 2026-12-02
+- By: operator
+- Intent: One colour family on the page: the marks take the blue of the chart's gain band.
+- Decision: The accent is `#0493a4`, the top stop of the gain band (`--chart-area-0`), with black text on it; the soft accent is `#002454` (the band's 80 % stop). It replaces amber `#ffa028` everywhere amber was used: the selected half of the grant toggle, vesting progress, focus ring, primary button, spinners. Replaces: the amber of D-014; its text colours stay.
+- Revisit when: the operator wants another accent.

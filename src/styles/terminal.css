@@ -68,14 +68,22 @@
   left: 2px;
   width: calc(50% - 3px);
   border-radius: var(--kit-radius-sm);
-  background: var(--kit-accent-soft);
+  background: var(--kit-accent);
   transition: transform var(--kit-speed) ease;
 }
 .grant-switch[aria-checked="true"]::before { transform: translateX(calc(100% + 2px)); }
 .grant-switch > span { position: relative; padding: var(--kit-space-1) var(--kit-space-3); white-space: nowrap; text-align: center; }
-.grant-switch > .is-on { color: var(--kit-text); font-weight: 600; }
+/* design: the selected half is the solid accent with black text, so it stands out on the black page (D-014: a mark). */
+.grant-switch > .is-on { color: var(--kit-on-accent); font-weight: 600; }
+.grant-switch:hover > span:not(.is-on) { color: var(--kit-text); }
 .grant-switch:focus-visible { outline: none; box-shadow: var(--kit-focus); }
 @media (prefers-reduced-motion: reduce) { .grant-switch::before { transition: none; } }
+
+/* The milestones table spreads its columns by the shares in its colgroup (Milestones.tsx). Only on
+   a wide screen: on a narrow one the fixed shares break the words, so the columns size to content. */
+@media (min-width: 40rem) {
+  .milestones-table { table-layout: fixed; width: 100%; }
+}
 
 /* The monospace figures are wider: on a narrow screen the milestones table uses the small text size
    and its cells wrap, so the table fits and no figure is cut by the edge of its box. */

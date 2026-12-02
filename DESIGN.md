@@ -6,7 +6,7 @@ colors:                 # one dark terminal palette (src/styles/kit/tokens.css),
   muted: "#a8acb2"        # labels and axis text are grey (D-014)
   border: "#2a2a2a"
   border-strong: "#8a8a8a"
-  accent: "#ffa028"       # marks only: progress, focus, primary button
+  accent: "#0493a4"       # the chart's gain blue (D-020); marks only: progress, focus, primary button, toggle
   on-accent: "#000000"
   ok: "#3fd17a"           # gain, with sign + arrow + word
   danger: "#ff5a52"       # loss, with sign + arrow + word
@@ -35,7 +35,7 @@ components:
 
 ## Overview
 Creative North Star: **"Market terminal"**. One dark page, read top to bottom: the figures, the
-chart, the milestones, the settings. Black surfaces, grey labels, white figures, amber marks, a monospace
+chart, the milestones, the settings. Black surfaces, grey labels, white figures, blue marks, a monospace
 font and almost square corners (D-011, D-014). Numbers in Dutch format: "€ 20.000", "39,6983" (D-013). There is one theme and no theme switch.
 
 The screen is built from the shared UI kit (D-006): `kit-header`, `kit-panel`, `kit-figures`,
@@ -44,10 +44,10 @@ Chart (line), Switch, Loading and Icon. Restyle through `src/styles/kit/tokens.c
 kit has no token for are in `src/styles/terminal.css`, never in `kit.css`.
 
 ## Named Rules
-- **Amber-Marks Rule** — amber is for marks only (progress, focus, primary button); text is grey and white.
+- **Blue-Marks Rule** — the chart's blue is for marks only (progress, focus, primary button, toggle); text is grey and white (D-020).
 - **Flat-By-Default** — shadows only on floating layers (tooltips, menus).
 - **Paired-Signal** — gain is green and loss is red, always with a sign, an arrow and the word "(gain)" or "(loss)"; estimates say "(estimate)".
-- **Marked-Mode Rule** — the header toggle shows the grant in use selected, and the mark slides on a click (D-016); a view date in the past shows a badge in the header.
+- **Marked-Mode Rule** — the header toggle shows the grant in use selected as a solid blue mark with black text, and the mark slides on a click (D-016); a view date in the past shows a badge in the header.
 
 ## Charts
 One series, no legend (the panel title names it). Colours sampled from the operator's reference image (D-012).
