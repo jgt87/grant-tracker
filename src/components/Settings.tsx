@@ -19,8 +19,8 @@ const REFERENCE_OPTIONS = [
   { value: "average-before", label: "Average of closes before the grant date" },
 ];
 const ROUNDING_OPTIONS = [
-  { value: "floor", label: "Whole shares, rounded down" },
   { value: "fractional", label: "Fractional shares" },
+  { value: "floor", label: "Whole shares, rounded down" },
 ];
 
 /** The grant's settings, in the shared kit's form parts. */

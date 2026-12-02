@@ -12,6 +12,8 @@ export interface Reference {
   toDate: string;
   /** True when the rule's price does not exist yet on the view date, so the latest close stands in. */
   estimate: boolean;
+  /** True when the price is the fixed price of the real grant, not one read from the price history. */
+  fixed?: boolean;
 }
 
 export interface TimelinePoint {
@@ -71,8 +73,9 @@ export function lookbackDays(config: Pick<GrantConfig, "averageDays">): number {
  * The dates of price history the tracker needs: enough before the grant date for the reference
  * price, and the days before the view date for an estimate while the grant is still ahead.
  */
-export function priceWindow(config: GrantConfig, today: string): { from: string; to: string } {
-  const fromGrant = addDays(config.grantDate, -lookbackDays(config));
+export function priceWindow(config: GrantConfig, today: string, fixedPrice: number | null = null): { from: string; to: string } {
+  // A fixed price needs no history before the grant date.
+  const fromGrant = addDays(config.grantDate, fixedPrice ? 0 : -lookbackDays(config));
   const fromView = addDays(config.asOf || today, -14);
   return { from: fromGrant < fromView ? fromGrant : fromView, to: addDays(today, 1) };
 }
@@ -181,12 +184,21 @@ function gain(total: number | null, grantedValue: number): { gainEur: number | n
   return { gainEur: total - grantedValue, gainPct: (total - grantedValue) / grantedValue };
 }
 
-export function buildTimeline(config: GrantConfig, series: PriceSeries | null, today: string): Timeline {
+/** The fixed price as a final reference, dated on the grant date. */
+function fixedReference(config: GrantConfig, price: number): Reference {
+  return { price, fromDate: config.grantDate, toDate: config.grantDate, estimate: false, fixed: true };
+}
+
+/**
+ * The whole timeline on the view date. `fixedPrice` (the real grant's known price, see
+ * config.fixedPriceFor) replaces the price rule when set.
+ */
+export function buildTimeline(config: GrantConfig, series: PriceSeries | null, today: string, fixedPrice: number | null = null): Timeline {
   const asOf = config.asOf || today;
   const vest = vestDate(config);
   const phase = phaseOn(asOf, config.grantDate, vest);
   const prices = series?.prices ?? [];
-  const reference = referencePrice(config, prices, asOf);
+  const reference = fixedPrice ? fixedReference(config, fixedPrice) : referencePrice(config, prices, asOf);
   const shares = reference ? shareCount(config.amountEur, reference.price, config.rounding) : 0;
   const points = phase === "pending" ? [] : timelinePoints(config, series, asOf, vest, shares);
   const latest = latestPoint(points, prices, asOf, shares);

@@ -80,3 +80,17 @@ An entry looks like this (indented here, so it is not read as one):
 - Intent: Test the grant maths on the real share's history before the real grant starts.
 - Decision: `src/test-data/asml-chart.json` holds public ASML.AS daily closes and dividends (2022-10 to 2026-11), trimmed to the parsed fields by `scripts/fetch-fixture.mjs`. It holds no personal data. Parser tests outside the grant maths use invented data.
 - Revisit when: the repo becomes public and the price source's terms say otherwise.
+
+## D-008 Fractional shares by default — active
+- Date: 2026-12-02
+- By: operator
+- Intent: Track the grant without a rounding effect, as the final share count is not known until the conversion.
+- Decision: `rounding` defaults to `fractional` (`src/data/default-grant.json`). Saved settings carry `codec: 2`; settings saved before it with `floor` (the old default, not a choice) load as `fractional`. Whole shares stay a setting.
+- Revisit when: the conversion rule of the real grant is known (see D-004).
+
+## D-009 The real grant's price is fixed in the app once known — active
+- Date: 2026-12-02
+- By: operator
+- Intent: The share count of the real grant does not depend on a price query, as the grant price is a given.
+- Decision: `realGrantPrice` in `src/data/default-grant.json` (null until known). On the real grant date it replaces the price rule (D-004) and marks the price final; the price history is then needed only from the grant date on. It has no field on the page.
+- Revisit when: the grant letter states a price; enter that one, not the close.

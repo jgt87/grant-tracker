@@ -53,7 +53,7 @@ export function normalizeConfig(raw: unknown, base: GrantConfig | null): GrantCo
     vestYears: 3,
     referencePrice: "close-before",
     averageDays: 20,
-    rounding: "floor",
+    rounding: "fractional",
     includeDividends: false,
     asOf: "",
   };
@@ -76,23 +76,52 @@ export const DEFAULT_CONFIG: GrantConfig = normalizeConfig(defaults, null);
 /** The date of the real grant; any other grant date is a test on past prices. */
 export const REAL_GRANT_DATE: string = isIsoDate(defaults.realGrantDate) ? defaults.realGrantDate : "2027-01-01";
 
+/** The fixed price per share of the real grant, from src/data/default-grant.json; null until it is known. */
+export const REAL_GRANT_PRICE: number | null = toPrice((defaults as { realGrantPrice?: unknown }).realGrantPrice);
+
+function toPrice(value: unknown): number | null {
+  return isPositive(value) ? value : null;
+}
+
+/** The fixed price for these settings: the real grant's price on the real grant date, else none. */
+export function fixedPriceFor(config: Pick<GrantConfig, "grantDate">, price: number | null = REAL_GRANT_PRICE): number | null {
+  return config.grantDate === REAL_GRANT_DATE ? price : null;
+}
+
 /** The settings for the real grant: the test settings with the real grant date and no view date. */
 export function realGrantConfig(config: GrantConfig): GrantConfig {
   return { ...config, grantDate: REAL_GRANT_DATE, asOf: "" };
+}
+
+/**
+ * The shape of saved settings. 1 (or no marker): whole shares were the default, so a saved
+ * "floor" was not a choice. 2: fractional shares are the default (D-008).
+ */
+const CODEC = 2;
+
+/** Brings saved settings of an older codec up to the current one. */
+export function upgradeConfig(raw: unknown): unknown {
+  if (typeof raw !== "object" || raw === null) return raw;
+  const r = { ...(raw as Record<string, unknown>) };
+  if (r.codec !== CODEC) {
+    if (r.rounding === "floor") r.rounding = "fractional";
+    r.codec = CODEC;
+  }
+  return r;
 }
 
 export function loadConfig(storage: Pick<Storage, "getItem"> | null = safeStorage()): GrantConfig {
   const text = storage?.getItem(STORAGE_KEY);
   if (!text) return DEFAULT_CONFIG;
   try {
-    return normalizeConfig(JSON.parse(text), DEFAULT_CONFIG);
+    return normalizeConfig(upgradeConfig(JSON.parse(text)), DEFAULT_CONFIG);
   } catch {
     return DEFAULT_CONFIG;
   }
 }
 
 export function saveConfig(config: GrantConfig, storage: Pick<Storage, "setItem"> | null = safeStorage()): void {
-  storage?.setItem(STORAGE_KEY, JSON.stringify(config));
+  storage?.setItem(STORAGE_KEY, JSON.stringify({ codec: CODEC, ...config }));
 }
 
 export function safeStorage(): Storage | null {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePrices } from "../hooks/usePrices";
-import { loadConfig, saveConfig, type GrantConfig } from "../lib/config";
+import { fixedPriceFor, loadConfig, saveConfig, type GrantConfig } from "../lib/config";
 import { localToday } from "../lib/dates";
 import { buildTimeline, priceWindow } from "../lib/grant";
 import { Header } from "./Header";
@@ -19,9 +19,10 @@ export function App() {
     if (config !== loaded.current) saveConfig(config);
   }, [config]);
 
-  const range = priceWindow(config, today);
+  const fixedPrice = fixedPriceFor(config);
+  const range = priceWindow(config, today, fixedPrice);
   const { series, loading, error, refresh } = usePrices(config.symbol, range.from, range.to);
-  const timeline = useMemo(() => buildTimeline(config, series, today), [config, series, today]);
+  const timeline = useMemo(() => buildTimeline(config, series, today, fixedPrice), [config, series, today, fixedPrice]);
 
   return (
     <>

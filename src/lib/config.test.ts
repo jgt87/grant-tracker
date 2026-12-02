@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG, loadConfig, normalizeConfig, saveConfig } from "./config";
+import { DEFAULT_CONFIG, REAL_GRANT_DATE, REAL_GRANT_PRICE, fixedPriceFor, loadConfig, normalizeConfig, saveConfig } from "./config";
 
 describe("normalizeConfig", () => {
   it("keeps valid fields and replaces invalid ones", () => {
@@ -29,6 +29,28 @@ describe("loadConfig / saveConfig", () => {
     saveConfig({ ...DEFAULT_CONFIG, grantDate: "2027-01-01" }, storage);
     expect(loadConfig(storage).grantDate).toBe("2027-01-01");
   });
+  it("uses fractional shares by default", () => {
+    expect(DEFAULT_CONFIG.rounding).toBe("fractional");
+  });
+
+  it("moves settings saved before codec 2 from the old whole-share default to fractional shares", () => {
+    const old = JSON.stringify({ ...DEFAULT_CONFIG, rounding: "floor" });
+    expect(loadConfig({ getItem: () => old }).rounding).toBe("fractional");
+  });
+
+  it("keeps whole shares when chosen in codec 2", () => {
+    const store = new Map<string, string>();
+    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+    saveConfig({ ...DEFAULT_CONFIG, rounding: "floor" }, storage);
+    expect(loadConfig(storage).rounding).toBe("floor");
+  });
+
+  it("applies the real grant's fixed price only on the real grant date", () => {
+    expect(fixedPriceFor({ grantDate: REAL_GRANT_DATE }, 1250)).toBe(1250);
+    expect(fixedPriceFor({ grantDate: "2023-01-01" }, 1250)).toBeNull();
+    expect(REAL_GRANT_PRICE).toBeNull(); // not known until the close of 31 Dec 2026
+  });
+
   it("ignores broken JSON", () => {
     expect(loadConfig({ getItem: () => "{nope" })).toEqual(DEFAULT_CONFIG);
   });

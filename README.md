@@ -12,7 +12,7 @@ Open http://127.0.0.1:5190. For the built app: `npm run build`, then `npm run pr
 
 ## Features
 - Converts the grant amount to shares at a reference price: last close before the grant date,
-  first close on or after it, or the average of N closes before it. Whole or fractional shares.
+  first close on or after it, or the average of N closes before it. Fractional shares by default, or whole shares rounded down.
 - Value now, change since the grant, shares, and vesting progress with the days left.
 - Daily value chart with the granted value as a reference line; while vesting, the axis runs to
   the vest date.
@@ -24,9 +24,11 @@ Open http://127.0.0.1:5190. For the built app: `npm run build`, then `npm run pr
 - Light and dark theme.
 
 ## Configuration
-Starting values are in `src/data/default-grant.json` (`realGrantDate`, `grantDate`, `amountEur`,
+Starting values are in `src/data/default-grant.json` (`realGrantDate`, `realGrantPrice`, `grantDate`, `amountEur`,
 `vestYears`, `referencePrice`, `averageDays`, `rounding`, `includeDividends`, `asOf`, `symbol`).
-Changes made on the page are saved in the browser and win over the file. No `.env` keys are used.
+Changes made on the page are saved in the browser and win over the file. Set `realGrantPrice`
+to the price per share of the real grant once it is known (after the close of 31 Dec 2026, or from
+the grant letter); on the real grant date it replaces the price rule. No `.env` keys are used.
 
 ## Privacy
 Settings and prices stay in this browser's localStorage. The only request that leaves this

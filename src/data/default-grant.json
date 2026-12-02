@@ -1,13 +1,14 @@
 {
-  "_help": "Starting values for a new browser. Settings saved in the app win over these. Test mode uses a past grant date; set grantDate to 2027-01-01 for the real grant.",
+  "_help": "Starting values for a new browser. Settings saved in the app win over these. Test mode uses a past grant date; set grantDate to 2027-01-01 for the real grant. realGrantPrice: the price per share of the real grant, once known (the close of 31 Dec 2026, or the price in the grant letter); null until then. It applies only when the grant date is realGrantDate and replaces the price rule.",
   "realGrantDate": "2027-01-01",
+  "realGrantPrice": null,
   "symbol": "ASML.AS",
   "amountEur": 20000,
   "grantDate": "2023-01-01",
   "vestYears": 3,
   "referencePrice": "close-before",
   "averageDays": 20,
-  "rounding": "floor",
+  "rounding": "fractional",
   "includeDividends": false,
   "asOf": ""
 }

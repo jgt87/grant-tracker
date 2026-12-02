@@ -5,7 +5,11 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Fractional shares are the default share count; settings saved with the old whole-share default move to fractional shares.
+
 ### Added
+- A fixed price for the real grant (`realGrantPrice` in `src/data/default-grant.json`), used instead of the price rule once set.
 - Project scaffold (web-react: React 19 + TypeScript + Vite + Tailwind v4 web app) with tests, CI and release script.
 - Grant tracker page: value now, change since grant, share count, vesting progress, daily value chart, milestones table and settings.
 - Share count from a reference price (last close before, first close on or after, or an average before the grant date), in whole or fractional shares.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../test-data/asml-chart.json";
 import { DEFAULT_CONFIG, type GrantConfig } from "./config";
-import { buildTimeline, lookbackDays, referencePrice, shareCount, vestDate } from "./grant";
+import { buildTimeline, lookbackDays, priceWindow, referencePrice, shareCount, vestDate } from "./grant";
 import { parseChart, type PriceSeries } from "./prices";
 
 // Real ASML.AS daily closes, 2022-10-03 .. 2026-11-30 (scripts/fetch-fixture.mjs).
@@ -135,6 +135,26 @@ describe("buildTimeline on real history (grant 2023-01-01, vest 2026-01-01)", ()
     expect(t.shares).toBe(16);
     expect(t.latest?.value).toBeCloseTo(16 * 1222, 6);
     expect(t.progress).toBe(0);
+  });
+
+  it("uses a fixed grant price instead of the price rule", () => {
+    const t = buildTimeline(config({ asOf: "2026-01-01" }), series, "2026-12-02", 500);
+    expect(t.reference).toEqual({ price: 500, fromDate: "2023-01-01", toDate: "2023-01-01", estimate: false, fixed: true });
+    expect(t.shares).toBe(40);
+    expect(t.grantedValue).toBe(20000);
+    expect(t.latest?.value).toBeCloseTo(40 * 921.4, 6);
+  });
+
+  it("makes a pending grant with a fixed price final, valued at the latest close", () => {
+    const t = buildTimeline(config({ grantDate: "2027-01-01", rounding: "fractional" }), series, "2026-12-02", 1250);
+    expect(t.reference?.estimate).toBe(false);
+    expect(t.shares).toBeCloseTo(16, 9);
+    expect(t.latest?.value).toBeCloseTo(16 * 1222, 6);
+  });
+
+  it("needs no history before the grant date with a fixed price", () => {
+    expect(priceWindow(config({ grantDate: "2027-01-01" }), "2030-02-01", 1250).from).toBe("2027-01-01");
+    expect(priceWindow(config({ grantDate: "2027-01-01" }), "2030-02-01").from < "2026-12-01").toBe(true);
   });
 
   it("handles no price data", () => {

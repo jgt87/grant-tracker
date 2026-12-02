@@ -68,8 +68,9 @@ function SharesFigure({ shares, reference }: { shares: number; reference: Refere
       </div>
     );
   }
-  const source =
-    reference.fromDate === reference.toDate
+  const source = reference.fixed
+    ? `fixed grant price of ${formatDate(reference.toDate)}`
+    : reference.fromDate === reference.toDate
       ? `close of ${formatDate(reference.toDate)}`
       : `average ${formatDate(reference.fromDate)} to ${formatDate(reference.toDate)}`;
   return (
