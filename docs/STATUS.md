@@ -1,6 +1,6 @@
 # Status — Grant Tracker
 
-Updated: 2026-12-02. Status values: `todo` / `done (code)` / `verified` / `unverified live`.
+Updated: 2026-12-04. Status values: `todo` / `done (code)` / `verified` / `unverified live`.
 
 | # | Item | Status | Evidence |
 |---|---|---|---|
@@ -37,5 +37,6 @@ Updated: 2026-12-02. Status values: `todo` / `done (code)` / `verified` / `unver
 | 31 | The tracker ends at the vest date (D-026) | verified | grant 1 Sep 2020 on :5190: chart to Aug 2023, Vest row 31 Aug 2023, "Value at vest" € 38.683, no Latest row; settings restored; all checks pass, 2026-12-02 |
 | 32 | Value axis fitted to the values, 23,8 % free on the deeper side (D-027); fills at 70 % over the grid and quarter lines | verified | on :5190 test grant 2023: 23,8 % free at the top; grant 15 Jul 2024 viewed on 1 Jun 2025 (a loss): the deeper side's room at the bottom (measured at the earlier 21,4 %), bands drawn; settings restored; all checks pass, 2026-12-02 |
 | 33 | Release v0.1.9 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit and tag; live bundle has "Value at vest", the fitted axis and the 70 % fills, 2026-12-02 |
+| 34 | Header stays at the top, only the page below it scrolls (from 640 px wide) | verified | built app on :5191 measured at 1440, 1024, 720 and 640 px: header at 0 after a 400 px scroll, window does not scroll, header and page edges equal; 600 and 390 px scroll as before; design checks none broken; all checks pass, 2026-12-04 |
 
 Current blocker: none.

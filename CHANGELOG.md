@@ -5,6 +5,9 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The header stays at the top while the page scrolls below it, in windows 640 px wide and wider. In a narrower window, such as a phone, the header is taller and scrolls away with the page as before.
+
 ## [0.1.9] - 2026-12-02
 
 ### Changed

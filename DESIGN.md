@@ -42,6 +42,8 @@ The screen is built from the shared UI kit (D-006): `kit-header`, `kit-panel`, `
 `kit-progress`, `kit-table`, `kit-form`, `kit-notice`, `kit-badge`, `kit-trend`, and the React parts
 Chart (line), Switch, Loading and Icon. Restyle through `src/styles/kit/tokens.css`; the few rules the
 kit has no token for are in `src/styles/terminal.css`, never in `kit.css`.
+From 640 px wide the page is the window's height: the header stays at the top and only `main`
+scrolls below it; narrower, the header scrolls away with the page (`src/styles/base.css`, "Page frame").
 
 ## Named Rules
 - **Blue-Marks Rule** — the chart's blue is for marks only (progress, focus, primary button, toggle); text is grey and white (D-020).

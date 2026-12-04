@@ -2,5 +2,20 @@
 .app { padding: var(--space-6); display: grid; gap: var(--space-4); max-width: 720px; }
 .muted { color: var(--muted); }
 
+/* Page frame: the window's height, the header stays at the top and only main scrolls, below it
+   (shared app-shell rule: shell 100dvh, only main scrolls). The header reserves the same scrollbar
+   space as main, on both sides, so its title and toggle stay on the page's edges at every width;
+   overflow: hidden is what makes that space apply, and nothing in the header opens outside it.
+   main is the positioning box of what it holds: the kit's hidden inputs (position: absolute) else
+   sat against the page and made the window scroll as well (measured 2026-12-04).
+   design: only from 640px wide, where the header is one 80px row. Narrower it wraps (101px at 600px,
+   233px at 390px: a third of a phone screen), so there it scrolls away with the page as before. */
+@media screen and (min-width: 640px) {
+  #root { display: flex; flex-direction: column; height: 100dvh; }
+  #root > .kit-header { flex: none; overflow: hidden; scrollbar-gutter: stable both-edges; }
+  .app-main { flex: 1; min-height: 0; position: relative; overflow-y: auto; scrollbar-gutter: stable both-edges; }
+}
+.app-main:focus { outline: none; }  /* focused only by the skip link, which moves the reader to it */
+
 /* Author display rules must never beat the hidden attribute. */
 [hidden] { display: none !important; }

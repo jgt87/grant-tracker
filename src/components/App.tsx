@@ -44,19 +44,22 @@ export function App() {
         Skip to content
       </a>
       <Header config={config} instrument={instrument} vestDate={timeline.vestDate} onChange={setConfig} />
-      <main id="main" className="kit-container kit-stack">
-        <PriceNotice error={error} series={series} />
-        <Summary timeline={timeline} config={config} currency={instrument.currency} loading={loading && !series} onGrantStart={onGrantStart} />
-        <Panel id="chart" title="Value of the grant" action={<ExportButton timeline={timeline} config={config} currency={instrument.currency} />}>
-          <ValueChart timeline={timeline} config={config} currency={instrument.currency} />
-        </Panel>
-        <Panel id="milestones" title="Milestones">
-          <Milestones timeline={timeline} config={config} currency={instrument.currency} />
-        </Panel>
-        <Panel id="settings" title="Grant settings">
-          <Settings config={config} instrument={instrument} onChange={setConfig} today={today} />
-        </Panel>
-        <PriceSource series={series} />
+      {/* Only main scrolls, below the header (shared app-shell rule): base.css "Page frame". */}
+      <main id="main" className="app-main" tabIndex={-1}>
+        <div className="kit-container kit-stack">
+          <PriceNotice error={error} series={series} />
+          <Summary timeline={timeline} config={config} currency={instrument.currency} loading={loading && !series} onGrantStart={onGrantStart} />
+          <Panel id="chart" title="Value of the grant" action={<ExportButton timeline={timeline} config={config} currency={instrument.currency} />}>
+            <ValueChart timeline={timeline} config={config} currency={instrument.currency} />
+          </Panel>
+          <Panel id="milestones" title="Milestones">
+            <Milestones timeline={timeline} config={config} currency={instrument.currency} />
+          </Panel>
+          <Panel id="settings" title="Grant settings">
+            <Settings config={config} instrument={instrument} onChange={setConfig} today={today} />
+          </Panel>
+          <PriceSource series={series} />
+        </div>
       </main>
     </>
   );
