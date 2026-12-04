@@ -22,8 +22,8 @@ describe("inlineAssets", () => {
       page('<script type="module" crossorigin src="../assets/app.js"></script><link rel="stylesheet" crossorigin href="../assets/app.css">'),
       read,
     );
-    expect(html).toContain('<script type="module">console.log("<\\/script>")</script>');
-    expect(html).toContain("<style>a{content:'<\\/style>'}</style>");
+    expect(html).toContain('<script type="module">\nconsole.log("<\\/script>")\n</script>');
+    expect(html).toContain("<style>\na{content:'<\\/style>'}\n</style>");
     expect(pageProblems(html)).toEqual([]);
   });
 

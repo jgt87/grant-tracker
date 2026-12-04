@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* The SharePoint file is built output that holds the app's code as text: scanned, its words became
+   utility classes in the site's styles (.flex-wrap, .flex-grow, 2026-12-04). */
+@source not "../../sharepoint/dist";
 @import "./tokens.css";
 @import "./base.css";
 @import "./kit/tokens.css";

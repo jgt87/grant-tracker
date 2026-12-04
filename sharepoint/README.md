@@ -33,7 +33,7 @@ What SharePoint requires of an HTML page, and how this file meets it. Sources: M
 | No downloads from the page | The CSV export is left out |
 | Rendered in a sandboxed iframe | The page keeps its normal flow; the header does not stay fixed (`embed.css`) |
 | Images only as base64 or from the same domain | Icons are inline SVG; no images |
-| HTML file at most 10 MB | About 0.4 MB; the build fails over 10 MB |
+| HTML file at most 10 MB | About 0.8 MB, not minified so the code stays readable; the build fails over 10 MB |
 
 The build refuses a page with a script or stylesheet loaded from a file, an iframe, no UTF-8
 charset, or the price download still in it (`inline.mjs`, tested in `sharepoint.test.ts`).

@@ -23,6 +23,10 @@ export default defineConfig({
   build: {
     outDir: here(".build"),
     emptyOutDir: true,
+    // design: not minified, so the one file reads as code in SharePoint's editor and in a diff
+    // (operator, 2026-12-04); it stays far under SharePoint's 10 MB.
+    minify: false,
+    cssMinify: false,
     cssCodeSplit: false,
     modulePreload: false,
     assetsInlineLimit: Number.MAX_SAFE_INTEGER,

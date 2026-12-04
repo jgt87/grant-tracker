@@ -17,9 +17,11 @@ export function inlineAssets(html, read) {
     if (/^[a-z]+:|^\/\//i.test(p)) throw new Error(`not a local file: ${p}`);
     return p.replace(/^\.?\//, '');
   };
+  // Each file's text on its own lines between the tags, so the page reads as code.
+  const body = (text, end) => `\n${text.trim().replace(new RegExp(`</${end}`, 'gi'), `<\\/${end}`)}\n`;
   return html
-    .replace(SCRIPT, (_, src) => `<script type="module">${read(local(src)).replace(/<\/script/gi, '<\\/script')}</script>`)
-    .replace(STYLE, (_, href) => `<style>${read(local(href)).replace(/<\/style/gi, '<\\/style')}</style>`);
+    .replace(SCRIPT, (_, src) => `<script type="module">${body(read(local(src)), 'script')}</script>`)
+    .replace(STYLE, (_, href) => `<style>${body(read(local(href)), 'style')}</style>`);
 }
 
 /** What in the page breaks a rule of a SharePoint HTML page; [] when nothing does. */
