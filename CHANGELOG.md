@@ -5,6 +5,9 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- A copy of the tracker for SharePoint as one HTML file, `sharepoint/dist/grant-tracker.html`, built with `npm run build:sharepoint`. It works as a SharePoint HTML page or in an SPFx web part that shows an HTML app. It shows the prices of its build day, keeps no settings between visits and has no CSV export, because SharePoint allows no network calls, browser storage or downloads there.
+
 ### Changed
 - The header stays at the top while the page scrolls below it, in windows 640 px wide and wider. In a narrower window, such as a phone, the header is taller and scrolls away with the page as before.
 

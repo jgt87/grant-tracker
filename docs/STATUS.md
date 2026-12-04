@@ -38,5 +38,6 @@ Updated: 2026-12-04. Status values: `todo` / `done (code)` / `verified` / `unver
 | 32 | Value axis fitted to the values, 23,8 % free on the deeper side (D-027); fills at 70 % over the grid and quarter lines | verified | on :5190 test grant 2023: 23,8 % free at the top; grant 15 Jul 2024 viewed on 1 Jun 2025 (a loss): the deeper side's room at the bottom (measured at the earlier 21,4 %), bands drawn; settings restored; all checks pass, 2026-12-02 |
 | 33 | Release v0.1.9 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit and tag; live bundle has "Value at vest", the fitted axis and the 70 % fills, 2026-12-02 |
 | 34 | Header stays at the top, only the page below it scrolls (from 640 px wide) | verified | built app on :5191 measured at 1440, 1024, 720 and 640 px: header at 0 after a 400 px scroll, window does not scroll, header and page edges equal; 600 and 390 px scroll as before; design checks none broken; all checks pass, 2026-12-04 |
+| 35 | SharePoint copy as one HTML file (`sharepoint/dist/grant-tracker.html`) | done (code) | `sharepoint.test.ts`; Edge in an iframe with `sandbox="allow-scripts"` and a CSP that blocks all network: storage blocked, no request, no error, same figures as the site (39,6983 shares at € 503,80), 2026-12-04; unverified on a SharePoint site |
 
 Current blocker: none.

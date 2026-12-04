@@ -20,6 +20,7 @@ right, or `grantDate` in `src/data/default-grant.json`).
 - Refresh the real-price fixture: `node scripts/fetch-fixture.mjs` (then fix the expected values in `grant.test.ts`)
 - Icons: add the name to `scripts/build-kit-icons.mjs`, then `node scripts/build-kit-icons.mjs`
 - Typecheck: `npm run typecheck`
+- SharePoint single file: `npm run build:sharepoint` (`-- --offline` keeps `sharepoint/prices.json`) → `sharepoint/dist/grant-tracker.html`, tracked; rules in `sharepoint/README.md`
 - Build: `npm run build` · preview the build: `npm run preview -- --port <port>`
 - Smoke (built app): `npm run smoke`
 - Design checks (built app, headless Edge or Chrome): `npm run check:design`; views, elements, drag, zoom and context menus in `design-check.json`

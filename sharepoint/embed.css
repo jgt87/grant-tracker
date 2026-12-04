@@ -1,0 +1,8 @@
+/* The SharePoint copy runs inside SharePoint's frame, whose height SharePoint sets; how it does is not
+   documented. So the page keeps its normal flow there, without the site's fixed header (base.css,
+   "Page frame"): the frame's own scrolling then works whichever way SharePoint sizes it. */
+@media screen and (min-width: 640px) {
+  #root { display: block; height: auto; }
+  #root > .kit-header { overflow: visible; scrollbar-gutter: auto; }
+  .app-main { position: static; overflow: visible; scrollbar-gutter: auto; }
+}

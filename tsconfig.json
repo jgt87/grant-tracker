@@ -15,5 +15,6 @@
     "noEmit": true,
     "types": ["vite/client"]
   },
-  "include": ["src"]
+  "include": ["src", "sharepoint"],
+  "exclude": ["sharepoint/vite.config.ts", "sharepoint/dist", "sharepoint/.build"]
 }

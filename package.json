@@ -7,6 +7,7 @@
     "prepare": "git config core.hooksPath .githooks || echo commit-msg hook: after git init, run npm run prepare",
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/check-gzip-budget.mjs",
+    "build:sharepoint": "node sharepoint/build.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run && node --test tools/injection.check.mjs tools/project-rules.check.mjs tools/stack-rules.check.mjs tools/ui-rules.check.mjs api/chart.check.mjs",

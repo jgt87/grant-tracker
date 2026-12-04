@@ -27,6 +27,7 @@ Open http://127.0.0.1:5190. For the built app: `npm run build`, then `npm run pr
   on the real grant, once also in a browser with saved test settings. The toggle at the top right switches between the
   test grant and the real grant of 1 Jan 2027; before that date the figures are an estimate at the latest price.
 - Prices load on start and again once the 6-hour cache is old; there is no refresh button.
+- A copy for SharePoint as one HTML file (`npm run build:sharepoint`, written to `sharepoint/dist/grant-tracker.html`): for a SharePoint HTML page or an SPFx web part that shows an HTML app. It carries the prices of its build day and keeps no settings; see `sharepoint/README.md`.
 - One dark terminal-style theme: grey labels, white figures, numbers in Dutch format, and the chart as a white line with blue (gain) and red (loss) fills from the granted value and a dotted line at each quarterly close.
 
 ## Configuration
@@ -52,10 +53,11 @@ src/styles/kit   copy of the shared UI kit (styles, charts, React parts)
 src/test-data    real ASML daily closes for the tests
 scripts/         smoke, fixture download, kit icons, tooling
 api/chart.js     price route for the Vercel deployment (+ chart.check.mjs)
+sharepoint/      the single-file SharePoint build; dist/ holds the built file
 ```
 
 ## Tests
-`npm test` runs Vitest over `src/**/*.test.ts` and the shared rule checks. The grant tests run on
+`npm test` runs Vitest over `src/**/*.test.ts` and `sharepoint/*.test.ts`, and the shared rule checks. The grant tests run on
 real ASML closes from October 2022 to November 2026 (`src/test-data/asml-chart.json`).
 
 ## Release

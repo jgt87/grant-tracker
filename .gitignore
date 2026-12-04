@@ -41,6 +41,8 @@ desktop.ini
 # Stack
 node_modules/
 /dist/
+# regenerable: the SharePoint build's step before one file; sharepoint/dist/ is the deliverable and tracked
+/sharepoint/.build/
 coverage/
 test-results/
 playwright-report/
