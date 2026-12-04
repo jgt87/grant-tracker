@@ -45,9 +45,12 @@ function changeFrom(total: number | null, base: number): number | null {
   return total === null || base <= 0 ? null : total - base;
 }
 
-/** The change in money ("—" when none) and in percent (empty when none). */
+/** The text of a cell with nothing to show yet: a price or a change before its day. */
+export const NO_VALUE = "—";
+
+/** The change in money (NO_VALUE when none) and in percent (empty when none). */
 function changeCells(change: number | null, base: number, currency: string): [string, string] {
-  return change === null ? ["—", ""] : [formatMoneySigned(change, currency), formatPctSigned(change / base)];
+  return change === null ? [NO_VALUE, ""] : [formatMoneySigned(change, currency), formatPctSigned(change / base)];
 }
 
 function rowOf(r: RowSource, base: number, includeDividends: boolean, currency: string): MilestoneRow {
@@ -61,7 +64,7 @@ function rowOf(r: RowSource, base: number, includeDividends: boolean, currency: 
     cells: [
       r.label,
       formatDate(date),
-      r.point ? formatMoney(r.point.close, currency) : "—",
+      r.point ? formatMoney(r.point.close, currency) : NO_VALUE,
       total === null ? "Not yet" : formatMoney(total, currency, true),
       ...changeCells(change, base, currency),
     ],

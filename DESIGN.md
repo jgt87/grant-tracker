@@ -43,7 +43,10 @@ The screen is built from the shared UI kit (D-006): `kit-header`, `kit-panel`, `
 Chart (line), Switch, Loading and Icon. Restyle through `src/styles/kit/tokens.css`; the few rules the
 kit has no token for are in `src/styles/terminal.css`, never in `kit.css`.
 From 640 px wide the page is the window's height: the header stays at the top and only `main`
-scrolls below it; narrower, the header scrolls away with the page (`src/styles/base.css`, "Page frame").
+scrolls below it (`src/styles/base.css`, "Page frame"). Below 640 px (a phone) the header is compact
+(name and switch on one row, the dates below), moves out of view on a scroll down and back on a scroll
+up; the milestones are 2 lines each instead of the table, and the key figures stand 2 by 2
+(`src/styles/terminal.css`, "Phone header", "Phone milestones", "Phone page").
 
 ## Named Rules
 - **Blue-Marks Rule** — the chart's blue is for marks only (progress, focus, primary button, toggle); text is grey and white (D-020).

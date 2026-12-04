@@ -1,7 +1,7 @@
 import type { GrantConfig } from "../lib/config";
 import type { Timeline } from "../lib/grant";
 import { milestoneColWidths } from "../lib/milestoneColumns";
-import { MILESTONE_HEADERS as HEADERS, milestoneRows } from "../lib/milestoneRows";
+import { MILESTONE_HEADERS as HEADERS, NO_VALUE, milestoneRows, type MilestoneRow } from "../lib/milestoneRows";
 import { trendClass, trendColorClass } from "../lib/summaryWording";
 
 interface Props {
@@ -13,11 +13,22 @@ interface Props {
 /** The change group's header spans its 3 cells: arrow, amount, percentage (D-021). */
 const CHANGE_SPAN = 3;
 
-/** Grant, anniversaries, vest, high, low and latest value, in the shared kit's table. */
+/**
+ * Grant, anniversaries, vest, high, low and latest value: the shared kit's table, and on a phone, where
+ * its 7 columns do not fit, a list of 2 lines per milestone (terminal.css, "Phone milestones").
+ */
 export function Milestones({ timeline: t, config, currency }: Props) {
   const rows = milestoneRows(t, config.includeDividends, currency);
-  const widths = milestoneColWidths(HEADERS, rows.map((r) => r.cells));
+  return (
+    <>
+      <MilestoneTable rows={rows} />
+      <MilestoneList rows={rows} />
+    </>
+  );
+}
 
+function MilestoneTable({ rows }: { rows: MilestoneRow[] }) {
+  const widths = milestoneColWidths(HEADERS, rows.map((r) => r.cells));
   return (
     <div className="kit-table-wrap milestones-wrap">
       <table className="kit-table milestones-table">
@@ -58,5 +69,34 @@ export function Milestones({ timeline: t, config, currency }: Props) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** One milestone in 2 lines: name and value; date, share price and the change since the grant. */
+function MilestoneList({ rows }: { rows: MilestoneRow[] }) {
+  return (
+    <ul className="milestones-list" aria-label="Grant value at each milestone">
+      {rows.map((r) => (
+        <li key={r.key} className="milestones-list__item">
+          <div className="milestones-list__line">
+            <span className="milestones-list__name">{r.cells[0]}</span>
+            <span className="milestones-list__value">{r.cells[3]}</span>
+          </div>
+          <div className="milestones-list__line milestones-list__note">
+            <span>
+              <time dateTime={r.date}>{r.cells[1]}</time>
+              {r.cells[2] !== NO_VALUE && ` at ${r.cells[2]}`}
+            </span>
+            {r.change === null ? (
+              <span>{r.cells[4]}</span>
+            ) : (
+              <span className={trendColorClass(r.change)}>
+                <span className={trendClass(r.change)} /> {r.cells[4]} {r.cells[5]}
+              </span>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -34,10 +34,11 @@ export function instrumentOf(symbol: string, series: PriceSeries | null): Instru
   };
 }
 
-/** The page heading: "ASML Holding N.V. grant tracker". */
-export function pageTitle(i: Instrument): string {
-  return `${i.name} grant tracker`;
-}
+/**
+ * The words after the share's name in the page heading, "ASML Holding N.V. grant tracker"; a phone
+ * shows them to screen readers only (Header.tsx).
+ */
+export const TITLE_SUFFIX = " grant tracker";
 
 /** The browser tab: "ASML.AS grant tracker"; the symbol is short enough for a tab. */
 export function tabTitle(i: Instrument): string {
