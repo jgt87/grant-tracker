@@ -49,7 +49,7 @@ src/components   screen parts, in the shared UI kit's markup
 src/lib          grant maths, price parsing, settings + co-located *.test.ts
 src/hooks        price download and cache
 src/data         default settings
-src/styles/kit   copy of the shared UI kit (styles, charts, React parts)
+src/styles/kit   the shared UI kit parts the app uses (styles, charts, icons, React parts)
 src/test-data    real ASML daily closes for the tests
 scripts/         smoke, fixture download, kit icons, tooling
 api/chart.js     price route for the Vercel deployment (+ chart.check.mjs)

@@ -5,6 +5,9 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Removed
+- The 37 files of the shared UI kit the app never loaded (29 React parts, the plain-page behaviour script, the examples page, the SQL and Python helpers, the blue palette and the Tailwind, WPF and WinForms folders). The page does not change.
+
 ### Added
 - A copy of the tracker for SharePoint as one HTML file, `sharepoint/dist/grant-tracker.html`, built with `npm run build:sharepoint`. It works as a SharePoint HTML page or in an SPFx web part that shows an HTML app. It shows the prices of its build day, keeps no settings between visits and has no CSV export, because SharePoint allows no network calls, browser storage or downloads there.
 

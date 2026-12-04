@@ -33,7 +33,7 @@ right, or `grantDate` in `src/data/default-grant.json`).
 - `src/lib/prices.ts` — reads the chart API answer into `PriceSeries`; `priceCache.ts` keeps it in localStorage; `src/hooks/usePrices.ts` joins both.
 - `src/lib/config.ts` + `src/data/default-grant.json` — settings, their validation and defaults; `REAL_GRANT_DATE` decides which half of the header toggle is selected.
 - `src/components/` — screen parts in shared-kit markup; no logic beyond layout.
-- `src/styles/kit/` — copy of the CommonShared UI kit (D-006). `src/test-data/asml-chart.json` — real ASML closes 2022-10 to 2026-11 for tests.
+- `src/styles/kit/` — copy of the CommonShared UI kit parts the app uses (D-006); a new part comes in with CommonShared's `sync/kit.mjs add`, never by hand. `src/test-data/asml-chart.json` — real ASML closes 2022-10 to 2026-11 for tests.
 
 ## Invariants (do not relax)
 - Dates are ISO strings ("YYYY-MM-DD"), never `Date` objects in the model — a time zone would move a trading day by one.
@@ -48,6 +48,7 @@ Each line: rule — reason (incident, YYYY-MM-DD). Append, don't rewrite.
 - The kit's `.kit-form` is itself a column grid; put fields straight in it — a `kit-grid` inside it stays one narrow column (2026-12-02).
 - The Yahoo answer can repeat the running day; `parseChart` keeps the last close per date — else the latest day counts twice (2026-12-02).
 - `amountEur` holds the grant value in the share's own currency, not always euros; the key name stays for saved settings — D-022 (2026-12-02).
+- Tailwind finds class names in every file of the repo; built output that holds code as text (`sharepoint/dist/`) is excluded with `@source not` in `src/styles/index.css` — else its words became site classes (2026-12-04).
 - A deployed build needs a price route of its own; the Vite proxy exists only in dev and preview — the Vercel site showed "No prices for this period yet" (2026-12-02).
 
 ## House rules
