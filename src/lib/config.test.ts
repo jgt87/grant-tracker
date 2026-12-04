@@ -70,6 +70,27 @@ describe("one-time move to the real grant", () => {
     expect(moveToRealGrantOnce("2027-01-01", empty)).toBeNull();
     expect(empty.map.get("grant-tracker:real-grant-day-done")).toBe("2027-01-01");
     expect(empty.map.has("grant-tracker:config")).toBe(false);
+
+    const real = memoryStorage();
+    const savedReal = JSON.stringify({ codec: 2, ...realGrantConfig(DEFAULT_CONFIG), amountEur: 25000 });
+    real.map.set("grant-tracker:config", savedReal);
+    expect(moveToRealGrantOnce("2027-01-01", real)).toBeNull();
+    expect(real.map.get("grant-tracker:real-grant-day-done")).toBe("2027-01-01");
+    expect(real.map.get("grant-tracker:config")).toBe(savedReal);
+    expect(real.map.has("grant-tracker:test-grant-date")).toBe(false);
+  });
+
+  it("does nothing without storage, or when storage fails", () => {
+    expect(moveToRealGrantOnce("2027-01-01", null)).toBeNull();
+    const broken = {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+      setItem: () => {
+        throw new Error("blocked");
+      },
+    };
+    expect(moveToRealGrantOnce("2027-01-01", broken)).toBeNull();
   });
 
   it("leaves saved settings that fail to decode, and tries again next time", () => {

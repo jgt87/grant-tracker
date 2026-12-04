@@ -149,10 +149,15 @@ export function loadConfig(storage: Pick<Storage, "getItem"> | null = safeStorag
   const text = storage?.getItem(STORAGE_KEY);
   if (!text) return startConfig(today);
   try {
-    return normalizeConfig(upgradeConfig(JSON.parse(text)), DEFAULT_CONFIG);
+    return decodeSaved(text);
   } catch {
     return startConfig(today);
   }
+}
+
+/** Saved settings text as settings; throws when the text is not JSON. */
+function decodeSaved(text: string): GrantConfig {
+  return normalizeConfig(upgradeConfig(JSON.parse(text)), DEFAULT_CONFIG);
 }
 
 export function saveConfig(config: GrantConfig, storage: Pick<Storage, "setItem"> | null = safeStorage()): void {
@@ -213,25 +218,25 @@ const REAL_DAY_KEY = "grant-tracker:real-grant-day-done";
 export function moveToRealGrantOnce(today: string, storage: Pick<Storage, "getItem" | "setItem"> | null = safeStorage()): GrantConfig | null {
   if (!storage || today < REAL_GRANT_DATE) return null;
   try {
-    if (storage.getItem(REAL_DAY_KEY)) return null;
-    const text = storage.getItem(STORAGE_KEY);
-    let saved: GrantConfig | null = null;
-    if (text) {
-      try {
-        saved = normalizeConfig(upgradeConfig(JSON.parse(text)), DEFAULT_CONFIG);
-      } catch {
-        return null;
-      }
-    }
-    storage.setItem(REAL_DAY_KEY, today);
-    if (!saved || saved.grantDate === REAL_GRANT_DATE) return null;
-    persistTestDate(saved.grantDate, storage);
-    const moved = realGrantConfig(saved);
-    saveConfig(moved, storage);
-    return moved;
+    return storage.getItem(REAL_DAY_KEY) ? null : runRealGrantMove(today, storage);
   } catch {
     return null;
   }
+}
+
+/**
+ * One run of the move. Throws before the run is marked when saved settings fail to decode, so the
+ * caller leaves them as they are and the next load tries again.
+ */
+function runRealGrantMove(today: string, storage: Pick<Storage, "getItem" | "setItem">): GrantConfig | null {
+  const text = storage.getItem(STORAGE_KEY);
+  const saved = text ? decodeSaved(text) : null;
+  storage.setItem(REAL_DAY_KEY, today);
+  if (!saved || saved.grantDate === REAL_GRANT_DATE) return null;
+  persistTestDate(saved.grantDate, storage);
+  const moved = realGrantConfig(saved);
+  saveConfig(moved, storage);
+  return moved;
 }
 
 export function safeStorage(): Storage | null {
