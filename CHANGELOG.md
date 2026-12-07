@@ -5,6 +5,9 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- The reference price stays an estimate until the prices are downloaded on or after the grant date. Before, the SharePoint file, with the prices of its build day, showed an old close (such as the one of 4 December) as the final reference price from the grant date on. Build the SharePoint file again after the grant date to get the final price.
+
 ## [0.1.10] - 2026-12-07
 
 ### Removed

@@ -12,7 +12,10 @@ export interface Reference {
   /** First and last trading day the price comes from. */
   fromDate: string;
   toDate: string;
-  /** True when the rule's price does not exist yet on the view date, so the latest close stands in. */
+  /**
+   * True when the rule's price does not exist yet on the view date, so the latest close stands in,
+   * or when the prices were downloaded before the grant date and can miss its last closes.
+   */
   estimate: boolean;
   /** True when the price is the fixed price of the real grant, not one read from the price history. */
   fixed?: boolean;
@@ -84,8 +87,20 @@ export function priceWindow(config: GrantConfig, today: string, fixedPrice: numb
   return { from: fromGrant < fromView ? fromGrant : fromView, to: addDays(today, 1) };
 }
 
-/** Price per share by the config's rule, using only closes on or before `asOf`. */
-export function referencePrice(config: GrantConfig, prices: readonly PricePoint[], asOf: string): Reference | null {
+/**
+ * Whether the closes before the grant date are all known. Before the grant date the last close can
+ * still change. Prices downloaded before the grant date can miss the last closes before it (a
+ * SharePoint page saved in December, viewed in January), so they stay unsure until a download after it.
+ */
+function beforeGrantIsFinal(grantDate: string, asOf: string, fetchedAt: string): boolean {
+  return asOf >= grantDate && fetchedAt.slice(0, 10) >= grantDate;
+}
+
+/**
+ * Price per share by the config's rule, using only closes on or before `asOf`. `fetchedAt` is when
+ * the prices were downloaded (or saved into the SharePoint page).
+ */
+export function referencePrice(config: GrantConfig, prices: readonly PricePoint[], asOf: string, fetchedAt: string): Reference | null {
   const known = prices.filter((p) => p.date <= asOf);
   if (known.length === 0) return null;
   const latest = known[known.length - 1]!;
@@ -97,8 +112,7 @@ export function referencePrice(config: GrantConfig, prices: readonly PricePoint[
   }
 
   const before = known.filter((k) => k.date < config.grantDate);
-  // Before the grant date the last close can still change, so the price is an estimate.
-  const final = asOf >= config.grantDate;
+  const final = beforeGrantIsFinal(config.grantDate, asOf, fetchedAt);
   if (config.referencePrice === "close-before") {
     const p = before[before.length - 1];
     return p ? { price: p.close, fromDate: p.date, toDate: p.date, estimate: !final } : fallback;
@@ -214,6 +228,12 @@ function fixedReference(config: GrantConfig, price: number): Reference {
   return { price, fromDate: config.grantDate, toDate: config.grantDate, estimate: false, fixed: true };
 }
 
+/** The fixed price when set, else the price rule's reference from the price series. */
+function referenceFor(config: GrantConfig, series: PriceSeries | null, asOf: string, fixedPrice: number | null): Reference | null {
+  if (fixedPrice) return fixedReference(config, fixedPrice);
+  return series ? referencePrice(config, series.prices, asOf, series.fetchedAt) : null;
+}
+
 /**
  * The whole timeline on the view date. `fixedPrice` (the real grant's known price, see
  * config.fixedPriceFor) replaces the price rule when set.
@@ -223,7 +243,7 @@ export function buildTimeline(config: GrantConfig, series: PriceSeries | null, t
   const vest = vestDate(config);
   const phase = phaseOn(asOf, config.grantDate, vest);
   const prices = series?.prices ?? [];
-  const reference = fixedPrice ? fixedReference(config, fixedPrice) : referencePrice(config, prices, asOf);
+  const reference = referenceFor(config, series, asOf, fixedPrice);
   const partial = partialGrant(config, vest);
   const shares = grantedShares(config, reference, grantFactor(partial));
   const points = phase === "pending" ? [] : timelinePoints(config, series, asOf, vest, shares);

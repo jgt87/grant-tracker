@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_CONFIG } from "../src/lib/config";
+import { buildTimeline } from "../src/lib/grant";
 import fixture from "../src/test-data/asml-chart.json";
 // @ts-expect-error: a plain .mjs build helper without type declarations
 import { inlineAssets, MAX_BYTES, pageProblems } from "./inline.mjs";
@@ -57,6 +59,13 @@ describe("snapshot", () => {
     expect(series.from).toBe("2022-10-01");
     expect(series.fetchedAt).toBe("2026-12-04T10:00:00.000Z");
     expect(series.prices.length).toBeGreaterThan(0);
+  });
+
+  it("keeps the reference price an estimate after a grant date later than the save day", () => {
+    // Saved 4 Dec 2026, opened on the real grant date: the closes of late December are missing.
+    const t = buildTimeline({ ...DEFAULT_CONFIG, symbol: "ASML.AS", grantDate: "2027-01-01" }, series, "2027-01-01");
+    expect(t.phase).toBe("vesting");
+    expect(t.reference?.estimate).toBe(true);
   });
 
   it("gives the saved prices for their own symbol, in any case", () => {

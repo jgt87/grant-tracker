@@ -39,29 +39,41 @@ describe("shareCount", () => {
 
 describe("referencePrice on real 2022/2023 closes", () => {
   it("close-before takes the last close of 2022", () => {
-    const r = referencePrice(config(), series.prices, "2026-11-30");
+    const r = referencePrice(config(), series.prices, "2026-11-30", series.fetchedAt);
     expect(r).toEqual({ price: 503.8, fromDate: "2022-12-30", toDate: "2022-12-30", estimate: false });
   });
   it("close-on-or-after takes the first close of 2023", () => {
-    const r = referencePrice(config({ referencePrice: "close-on-or-after" }), series.prices, "2026-11-30");
+    const r = referencePrice(config({ referencePrice: "close-on-or-after" }), series.prices, "2026-11-30", series.fetchedAt);
     expect(r?.price).toBe(516.9);
     expect(r?.fromDate).toBe("2023-01-02");
   });
   it("average-before averages the last N closes before the grant date", () => {
-    const r = referencePrice(config({ referencePrice: "average-before", averageDays: 2 }), series.prices, "2026-11-30");
+    const r = referencePrice(config({ referencePrice: "average-before", averageDays: 2 }), series.prices, "2026-11-30", series.fetchedAt);
     expect(r?.price).toBeCloseTo((516.7 + 503.8) / 2, 6);
     expect(r?.fromDate).toBe("2022-12-29");
     expect(r?.toDate).toBe("2022-12-30");
     expect(r?.estimate).toBe(false);
   });
   it("is an estimate when viewed before the grant date", () => {
-    const r = referencePrice(config(), series.prices, "2022-12-15");
+    const r = referencePrice(config(), series.prices, "2022-12-15", series.fetchedAt);
     expect(r?.estimate).toBe(true);
     expect(r!.toDate <= "2022-12-15").toBe(true);
   });
   it("falls back to the latest close when the rule's close does not exist yet", () => {
-    const r = referencePrice(config({ referencePrice: "close-on-or-after" }), series.prices, "2023-01-01");
+    const r = referencePrice(config({ referencePrice: "close-on-or-after" }), series.prices, "2023-01-01", series.fetchedAt);
     expect(r).toEqual({ price: 503.8, fromDate: "2022-12-30", toDate: "2022-12-30", estimate: true });
+  });
+  it("stays an estimate after the grant date when the prices were downloaded before it", () => {
+    // A SharePoint page holds the prices of its build day (4 Dec 2026 for v0.1.10); here 2 Dec 2022.
+    const saved = series.prices.filter((p) => p.date <= "2022-12-02");
+    const r = referencePrice(config(), saved, "2023-01-01", "2022-12-02T18:00:00.000Z");
+    expect(r).toMatchObject({ toDate: "2022-12-02", estimate: true });
+    const average = config({ referencePrice: "average-before", averageDays: 2 });
+    expect(referencePrice(average, saved, "2023-01-01", "2022-12-02T18:00:00.000Z")?.estimate).toBe(true);
+  });
+  it("becomes final with prices downloaded on or after the grant date", () => {
+    const r = referencePrice(config(), series.prices, "2023-01-01", "2023-01-01T08:00:00.000Z");
+    expect(r).toEqual({ price: 503.8, fromDate: "2022-12-30", toDate: "2022-12-30", estimate: false });
   });
   it("needs enough history for the lookback", () => {
     expect(lookbackDays({ averageDays: 20 })).toBeGreaterThanOrEqual(30);

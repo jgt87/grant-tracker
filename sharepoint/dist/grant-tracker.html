@@ -11897,8 +11897,19 @@ function priceWindow(config, today, fixedPrice = null) {
 		to: addDays(today, 1)
 	};
 }
-/** Price per share by the config's rule, using only closes on or before `asOf`. */
-function referencePrice(config, prices, asOf) {
+/**
+* Whether the closes before the grant date are all known. Before the grant date the last close can
+* still change. Prices downloaded before the grant date can miss the last closes before it (a
+* SharePoint page saved in December, viewed in January), so they stay unsure until a download after it.
+*/
+function beforeGrantIsFinal(grantDate, asOf, fetchedAt) {
+	return asOf >= grantDate && fetchedAt.slice(0, 10) >= grantDate;
+}
+/**
+* Price per share by the config's rule, using only closes on or before `asOf`. `fetchedAt` is when
+* the prices were downloaded (or saved into the SharePoint page).
+*/
+function referencePrice(config, prices, asOf, fetchedAt) {
 	const known = prices.filter((p) => p.date <= asOf);
 	if (known.length === 0) return null;
 	const latest = known[known.length - 1];
@@ -11918,7 +11929,7 @@ function referencePrice(config, prices, asOf) {
 		} : fallback;
 	}
 	const before = known.filter((k) => k.date < config.grantDate);
-	const final = asOf >= config.grantDate;
+	const final = beforeGrantIsFinal(config.grantDate, asOf, fetchedAt);
 	if (config.referencePrice === "close-before") {
 		const p = before[before.length - 1];
 		return p ? {
@@ -12054,6 +12065,11 @@ function fixedReference(config, price) {
 		fixed: true
 	};
 }
+/** The fixed price when set, else the price rule's reference from the price series. */
+function referenceFor(config, series, asOf, fixedPrice) {
+	if (fixedPrice) return fixedReference(config, fixedPrice);
+	return series ? referencePrice(config, series.prices, asOf, series.fetchedAt) : null;
+}
 /**
 * The whole timeline on the view date. `fixedPrice` (the real grant's known price, see
 * config.fixedPriceFor) replaces the price rule when set.
@@ -12063,7 +12079,7 @@ function buildTimeline(config, series, today, fixedPrice = null) {
 	const vest = vestDate(config);
 	const phase = phaseOn(asOf, config.grantDate, vest);
 	const prices = series?.prices ?? [];
-	const reference = fixedPrice ? fixedReference(config, fixedPrice) : referencePrice(config, prices, asOf);
+	const reference = referenceFor(config, series, asOf, fixedPrice);
 	const partial = partialGrant(config, vest);
 	const shares = grantedShares(config, reference, grantFactor(partial));
 	const points = phase === "pending" ? [] : timelinePoints(config, series, asOf, vest, shares);
@@ -15196,6 +15212,53 @@ function GrantBands({ host, values, granted, plotHeight }) {
 		]
 	});
 }
+// src/components/HoverDot.tsx
+/**
+* design: the kit draws its hover dot inside its own SVG, and the gain and loss bands (GrantBands, D-015)
+* lie over that SVG, so they covered the dot (operator, 2026-12-07). This copy follows the kit's dot
+* (position, size, colours) and sits above the bands; terminal.css hides the kit's own dot.
+*/
+function HoverDot({ host }) {
+	const [style, setStyle] = (0, import_react.useState)(null);
+	(0, import_react.useEffect)(() => {
+		const box = host.current;
+		if (!box) return;
+		const follow = () => {
+			const dot = box.querySelector(".kit-chart__svg .kit-chart__dot");
+			if (!dot || dot.getAttribute("visibility") !== "visible") return setStyle(null);
+			const at = dot.getBoundingClientRect(), origin = box.getBoundingClientRect();
+			const look = getComputedStyle(dot);
+			const edge = parseFloat(look.strokeWidth) || 0;
+			const size = at.width + edge;
+			setStyle({
+				left: at.left - origin.left + at.width / 2 - size / 2,
+				top: at.top - origin.top + at.height / 2 - size / 2,
+				width: size,
+				height: size,
+				background: look.fill,
+				borderWidth: edge,
+				borderColor: look.stroke
+			});
+		};
+		const watch = new MutationObserver(follow);
+		watch.observe(box, {
+			subtree: true,
+			childList: true,
+			attributes: true,
+			attributeFilter: [
+				"cx",
+				"cy",
+				"visibility"
+			]
+		});
+		return () => watch.disconnect();
+	}, [host]);
+	return style ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+		className: "grant-chart__dot",
+		style,
+		"aria-hidden": "true"
+	}) : null;
+}
 // src/components/ValueChart.tsx
 /** The grant's value per trading day, on the shared kit's line chart, with the grant value as a reference line. */
 function ValueChart({ timeline: t, config, currency }) {
@@ -15248,6 +15311,7 @@ function ValueChart({ timeline: t, config, currency }) {
 			"--grant-chart-height": `${CHART_HEIGHT}px`
 		},
 		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HoverDot, { host }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Chart, {
 				kind: "line",
 				data,
@@ -21539,6 +21603,19 @@ button.kit-barlist__row:focus-visible {
 
 .grant-chart__bands path {
   fill-opacity: .7;
+}
+
+.grant-chart .kit-chart__svg .kit-chart__dot {
+  opacity: 0;
+}
+
+.grant-chart__dot {
+  z-index: 2;
+  pointer-events: none;
+  box-sizing: border-box;
+  border-style: solid;
+  border-radius: 50%;
+  position: absolute;
 }
 
 .grant-chart__quarters line, .grant-chart .kit-chart__grid line {
