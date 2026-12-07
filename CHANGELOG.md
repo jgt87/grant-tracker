@@ -5,6 +5,8 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-07
+
 ### Removed
 - The 37 files of the shared UI kit the app never loaded (29 React parts, the plain-page behaviour script, the examples page, the SQL and Python helpers, the blue palette and the Tailwind, WPF and WinForms folders). The page does not change.
 
