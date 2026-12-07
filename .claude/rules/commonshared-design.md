@@ -4,7 +4,7 @@ paths:
   - "DESIGN.md"
   - "PRODUCT.md"
 ---
-<!-- managed by __CommonShared/rules/design.md; sha256:c1f79d8b6c0fb0cc; edit it there, put project rules in project-*.md -->
+<!-- managed by __CommonShared/rules/design.md; sha256:588e852e59263fd2; edit it there, put project rules in project-*.md -->
 # Design quality rules
 
 Defaults from CommonShared, for what the project has not chosen: its own rule files, AGENTS.md,
@@ -29,7 +29,7 @@ DESIGN.md, PRODUCT.md and a choice marked in place with its reason (`design: <wh
 - One name per action through the flow ("Publish" → "Published"); errors say what happened and the fix. (docs/19 §4)
 - A state the interface infers is worded as likely ("may", "seems") with what comes next; only what it observed is stated as fact. (docs/19 §4)
 - A button named for an action performs it and says what came of it; one that only re-reads an unchanged state is not a button. (docs/19 §4)
-- One name per thing: a label never reuses a word the interface uses for something else. (docs/19 §4)
+- One constant per meaning: a word may name two things when each meaning has its own constant, in the label home of its own feature, and its own functions; prefer the clearest word, even when another feature uses it. Which constant a source reads is a review: no check tells two meanings of a word apart. (docs/19 §4)
 - Offer what to pick, never what to remember: recent values, pickers and suggestions instead of typed ids, names or paths. (docs/19 §4)
 - One way per question: a second way to see or do the same thing replaces the first or is not built. (docs/19 §4)
 - A bar holds actions and navigation; options for what a view draws live in its filter or view panel. (docs/19 §4)

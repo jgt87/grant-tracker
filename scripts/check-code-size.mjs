@@ -1,5 +1,8 @@
 // Code-size ratchet: functions under 80 lines and cyclomatic complexity 10 or
-// less. Older code may break the rule, so a source file may not gain
+// less, the coarse net for CI. The limits are repowise's (complexity under 9,
+// under 60 lines of code; docs/08 §1), checked by check-repowise-size.mjs where
+// the project runs repowise; ESLint counts JSX markup as length and fewer branch
+// kinds, so it cannot hold those numbers. Older code may break the rule, so a source file may not gain
 // violations over the committed baseline, and a file not in the baseline may
 // have none. Tests are exempt (a describe block is long by nature).
 // Origin: a canvas app's scripts/check-code-size.mjs (Sept 2026 health batches).

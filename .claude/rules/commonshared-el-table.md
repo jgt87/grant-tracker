@@ -7,7 +7,7 @@ verified_by:
   - "templates/ui-kit/kit/test/table.test.mjs"
   - "templates/ui-kit/examples.html#el-table"
 ---
-<!-- managed by __CommonShared/rules/elements/el-table.md; sha256:804739e314845702; edit it there, put project rules in project-*.md -->
+<!-- managed by __CommonShared/rules/elements/el-table.md; sha256:ae21ce48ce567ccb; edit it there, put project rules in project-*.md -->
 # Table rules
 
 Defaults from CommonShared, for what the project has not chosen: its own rule files, AGENTS.md,
@@ -19,6 +19,8 @@ DESIGN.md, PRODUCT.md and a choice marked in place with its reason (`design: <wh
 - Rows 34px default (28 dense, the same on touch); cells 13–14px; first and last cell ≥ 12px from the edge. (docs/01 §4, docs/19 §6)
 - Numbers right-aligned with `tabular-nums`, headers too; a number and its unit never break. (docs/17 §1, docs/19 §5)
 - The sort arrow is SVG, after the header title. (docs/17 §1)
+- Next to a left-aligned label column fitted to its text, value columns (dates too) are right-aligned, each its longest text plus an equal share of the free width; no fixed percentage shares. (docs/17 §1)
+- A second table of the same kind in one view shares the first one's column widths and column order. (docs/17 §1)
 - Hover `--hover`, selected `--accent-soft`; status as a soft badge with a word. (docs/22 Table, docs/01 §1)
 
 ## Behaviour
