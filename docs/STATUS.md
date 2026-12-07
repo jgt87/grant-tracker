@@ -44,5 +44,6 @@ Updated: 2026-12-07. Status values: `todo` / `done (code)` / `verified` / `unver
 | 39 | Release v0.1.10 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit; live JS and CSS have the hover dot, 2026-12-07 |
 | 35 | SharePoint copy as one HTML file (`sharepoint/dist/grant-tracker.html`) | done (code) | `sharepoint.test.ts`; Edge in an iframe with `sandbox="allow-scripts"` and a CSP that blocks all network: storage blocked, no request, no error, same figures as the site (39,6983 shares at € 503,80), 2026-12-04; unverified on a SharePoint site |
 | 40 | Reference price stays an estimate while the prices were downloaded before the grant date (SharePoint file opened after the grant date) | done (code) | `grant.test.ts`, `sharepoint.test.ts`, 2026-12-07; the SharePoint file must be built again after 31 Dec 2026 for the final price |
+| 41 | Release v0.1.11 | verified | GitHub release with zip and SHA256SUMS; CI green on the release commit and tag; the tagged SharePoint file has the fix, 2026-12-07 |
 
 Current blocker: none.
