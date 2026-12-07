@@ -5,6 +5,7 @@ import { formatDate, formatMoney } from "../lib/format";
 import type { Timeline } from "../lib/grant";
 import { Chart } from "../styles/kit/react/Chart";
 import { GrantBands } from "./GrantBands";
+import { HoverDot } from "./HoverDot";
 
 interface Props {
   timeline: Timeline;
@@ -52,6 +53,8 @@ export function ValueChart({ timeline: t, config, currency }: Props) {
       : "Grant value per trading day";
   return (
     <div className="grant-chart" ref={host} style={{ "--grant-plot-height": `${PLOT_HEIGHT}px`, "--grant-chart-height": `${CHART_HEIGHT}px` } as CSSProperties}>
+      {/* Before the chart: it shares z 2 with the kit's tooltip, which must paint above it (terminal.css). */}
+      <HoverDot host={host} />
       <Chart kind="line" data={data} label={label} height={CHART_HEIGHT} />
       <GrantBands host={host} values={data.series[0]!.values} granted={t.grantedValue} plotHeight={PLOT_HEIGHT} />
       <QuarterLines xs={quarters} />
