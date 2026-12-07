@@ -1,4 +1,4 @@
-<!-- managed by __CommonShared/rules/core.md; sha256:b31e13b3d8caa182; edit it there, put project rules in project-*.md -->
+<!-- managed by __CommonShared/rules/core.md; sha256:ab3656c85281061e; edit it there, put project rules in project-*.md -->
 # Core rules
 
 Shared defaults from CommonShared. The project's own `.claude/rules/project-*.md`, AGENTS.md,
@@ -17,7 +17,7 @@ DESIGN.md and PRODUCT.md win on conflict.
 - Update the README, AGENTS.md and any roadmap or status file in the same turn the code or state changes. (docs/14 §10, L-AGENT)
 - AGENTS.md is canonical; a tool-specific agent file only imports it (`@AGENTS.md`); own notes go outside tool-managed blocks. (docs/05 §3, docs/13 §6, L-AGENT)
 - AGENTS.md holds only what code can't show (check commands, misleading places, decisions); keep it < 200 lines; when it is over, move text that matters for one area word for word into a rule file loaded by path before shortening anything. (docs/14 §2, docs/07 §1)
-- Each gotcha line reads: rule — reason (incident, YYYY-MM-DD); append, don't rewrite. (docs/05 §3)
+- Each gotcha line reads: rule — reason (incident, YYYY-MM-DD); a later case rewords the line (the rule widened, its date added), never a second line or a "broken again" note. (docs/05 §3)
 - Docs never state counts that drift (tools, tests) unless a test checks them; generate the ones a script can count. (docs/07 §5, L-GIT)
 - "Document the change" means edit existing docs; don't create new doc files for it. (L-AGENT)
 - After a bulk change (line endings, renames), grep agent and project docs for notes on that property. (docs/07 §5)
@@ -57,7 +57,7 @@ DESIGN.md and PRODUCT.md win on conflict.
 - After a runtime or CLI upgrade, run the full suite and build before any other work. (docs/07 §4, L-BUILD)
 - Stop and re-plan when something goes sideways; after two failed corrections, restart with one better prompt. (docs/09 §7, docs/14 §8)
 - A guideline missed twice gets a machine check (test, lint, hook) proven to fail on a broken example. (docs/07 §1, docs/14 §1)
-- An operator correction becomes a `tasks/lessons.md` entry in the same turn (rule, Why with date, check); if it holds in any project, it goes upstream in that turn too, worded for any project (no project's names, tools or paths). (docs/07 §1)
+- An operator correction becomes a `tasks/lessons.md` entry in the same turn (rule, Why with date, check), and a correction to an existing lesson rewords that lesson, never a dated note added to it; if it holds in any project, it goes upstream in that turn too, worded for any project (no project's names, tools or paths). (docs/07 §1)
 
 ## Reporting
 - Answer code questions from the code, and check each point of a critique against today's build; counts come from a command, never mental arithmetic. (docs/07 §2, L-AGENT)

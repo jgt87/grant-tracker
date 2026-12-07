@@ -268,6 +268,14 @@ export function undatedGotchas(text) {
     .filter(([, t]) => !(/\s(—|–|-|--)\s|:\s/.test(t) && /\b\d{4}-\d{2}-\d{2}\b/.test(t)))
     .map(([n, t]) => `${n} ${t.trim().slice(0, 100)}`);
 }
+/** Gotcha lines that grew a journal note instead of being reworded: a later case widens the
+ *  rule and adds its date, never "broken again" or a dated add-on (operator, 7 Dec 2026). A
+ *  phrase right after a quote names the rule and does not count. */
+const JOURNAL_NOTE = /(^|[^"'])(broken again|broken a third time|refined \d|again that evening|again the same day|replaces a \d)/i;
+export function journalGotchas(text) {
+  return gotchaItems(text).filter(([, t]) => JOURNAL_NOTE.test(t))
+    .map(([n, t]) => `${n} ${t.trim().slice(0, 100)}`);
+}
 
 /** .gitignore blocks (runs of lines between blank lines) that do not open with a # comment. */
 export function uncommentedBlocks(text) {
@@ -301,6 +309,7 @@ export function assetRefs(file, text) {
 // ---------- code shape ----------
 
 const SIZE_CHECK = /check[-_]code[-_]size/;
+const REPEATS_CHECK = /check[-_]repeated[-_]values/;
 const RUNS_SCRIPT = /\b(?:(?:npm|bun) run|pnpm(?: run)?|yarn(?: run)?)\s+([\w:.-]+)/g;
 /** Whether package script `name` (or what it runs, with its pre and post scripts) matches re. */
 export function scriptReaches(scripts, name, re, seen = new Set()) {
@@ -309,11 +318,15 @@ export function scriptReaches(scripts, name, re, seen = new Set()) {
   const runs = [...scripts[name].matchAll(RUNS_SCRIPT)].map((m) => m[1]);
   return re.test(scripts[name]) || [`pre${name}`, `post${name}`, ...runs].some((n) => scriptReaches(scripts, n, re, seen));
 }
-/** A size check the lint script does not reach (hasCheck: a check-code-size file is in the package). */
-export function sizeCheckUnchained(scripts = {}, hasCheck = false) {
-  const named = hasCheck || Object.values(scripts).some((s) => SIZE_CHECK.test(s));
-  return named && !scriptReaches(scripts, 'lint', SIZE_CHECK) ? ['the lint script does not run the size check: chain it into "lint" so the release gate runs it'] : [];
+/** A check matching `re` that the lint script does not reach (hasCheck: such a check file is in the package). */
+export function lintCheckUnchained(scripts = {}, hasCheck = false, re = SIZE_CHECK, what = 'the size check') {
+  const named = hasCheck || Object.values(scripts).some((s) => re.test(s));
+  return named && !scriptReaches(scripts, 'lint', re) ? [`the lint script does not run ${what}: chain it into "lint" so the release gate runs it`] : [];
 }
+/** A size check the lint script does not reach (hasCheck: a check-code-size file is in the package). */
+export const sizeCheckUnchained = (scripts = {}, hasCheck = false) => lintCheckUnchained(scripts, hasCheck, SIZE_CHECK, 'the size check');
+/** A repeated-values check the lint script does not reach (docs/08 §5). */
+export const repeatsCheckUnchained = (scripts = {}, hasCheck = false) => lintCheckUnchained(scripts, hasCheck, REPEATS_CHECK, 'the repeated-values check');
 
 const ROLE = /(Model|Wording|Geometry)\.(m?[jt]sx?|cjs)$/;
 const NOT_PURE = /(^|\/)(models|schemas)\/|(^|\/)use[A-Z][^/]*$|\.d\.ts$/;
@@ -679,7 +692,11 @@ const isFile = (p) => { try { return statSync(join(CONFIG.root, p)).isFile(); } 
 
 test('[gotcha-dated] each gotcha line reads rule — reason (incident, YYYY-MM-DD)', () => {
   const agentNotes = ['AGENTS.md', 'CLAUDE.md'];
-  bad(FILES.filter((f) => agentNotes.includes(f.split('/').pop()) && !IS_TEST.test(f)).flatMap((f) => undatedGotchas(read(f)).map((x) => `${f}:${x}  -> add the reason and the dated incident`)));
+  const notes = FILES.filter((f) => agentNotes.includes(f.split('/').pop()) && !IS_TEST.test(f));
+  bad([
+    ...notes.flatMap((f) => undatedGotchas(read(f)).map((x) => `${f}:${x}  -> add the reason and the dated incident`)),
+    ...notes.flatMap((f) => journalGotchas(read(f)).map((x) => `${f}:${x}  -> reword the line so its rule covers the case; no "broken again" note`)),
+  ]);
 });
 
 test('[gitignore-blocks] each .gitignore block opens with a comment that names its kind', () => {
@@ -696,11 +713,18 @@ test('[assets-tracked] no file refers to a local asset that git ignores (a clean
   }));
 });
 
+// A check file in the package folder or its scripts/ or tools/ counts as present.
+const unchainedIn = (re, unchained) => packages().flatMap((f) => {
+  const has = FILES.some((x) => x.startsWith(dirOf(f)) && /^((scripts|tools)\/)?[^/]+$/.test(x.slice(dirOf(f).length)) && re.test(x));
+  return unchained(pkgOf(f).scripts, has).map((x) => `${f}: ${x}`);
+});
+
 test('[size-in-lint] a size check in the project is chained into its lint script', () => {
-  bad(packages().flatMap((f) => {
-    const has = FILES.some((x) => x.startsWith(dirOf(f)) && /^((scripts|tools)\/)?[^/]+$/.test(x.slice(dirOf(f).length)) && SIZE_CHECK.test(x));
-    return sizeCheckUnchained(pkgOf(f).scripts, has).map((x) => `${f}: ${x}`);
-  }));
+  bad(unchainedIn(SIZE_CHECK, sizeCheckUnchained));
+});
+
+test('[repeats-in-lint] a repeated-values check in the project is chained into its lint script', () => {
+  bad(unchainedIn(REPEATS_CHECK, repeatsCheckUnchained));
 });
 
 test('[pure-module-tests] each role-named pure module (*Model, *Wording, *Geometry) has its own test file', () => {
@@ -887,6 +911,8 @@ test('each docs, git and code-shape rule catches its case and leaves the right f
   assert.deepEqual(undatedGotchas('## Gotchas\n- Use A — B (a crash,\n2026-11-01).\n'), [], 'a date on an unindented wrapped line');
   assert.equal(undatedGotchas('## Gotchas\n### Build\n- Never X — it broke Y.\n## Other\n### Notes\n- no\n').length, 1, 'a subheading stays inside, a sibling section does not');
   assert.equal(undatedGotchas('## Gotchas\n- Never X — it broke Y.\n\n<!-- TOOL_DISTILL:START — generated -->\n### Output\n- Prefer the tool for noisy commands.\n<!-- TOOL_DISTILL:END -->\n').length, 1, 'a managed block after the gotchas is not gotchas');
+  assert.equal(journalGotchas('## Gotchas\n- Never X — it broke Y (release, 2026-11-02). Broken\n  again 2026-11-09 with Z.\n- Use A — B (a crash, 2026-11-01).\n').length, 1, 'a journal note, split by the wrap');
+  assert.deepEqual(journalGotchas('## Gotchas\n- Reword, never add "broken again" — a list hides the rule (review, 2026-12-07).\n- Never X or Z — it broke Y (releases, 2026-11-02 and 2026-11-09).\n'), [], 'a quoted name of the rule, a reworded line');
   assert.deepEqual(uncommentedBlocks('# Regenerable\nnode_modules/\n\ndist/\n'), ['4 dist/']);
   assert.deepEqual(uncommentedBlocks('# Secret\n.env\n\n# Machine-local\n/temp/\n'), []);
   assert.deepEqual(assetRefs('web/index.html', '<img src="img/a.png"><a href="https://x.example/b.png"><link href="/c.css">'), [[['web/img/a.png'], 1], [['c.css', 'public/c.css'], 1]]);
@@ -894,6 +920,9 @@ test('each docs, git and code-shape rule catches its case and leaves the right f
   assert.equal(sizeCheckUnchained({ lint: 'eslint .' }, true).length, 1);
   assert.deepEqual(sizeCheckUnchained({ lint: 'eslint . && npm run size', size: 'node scripts/check-code-size.mjs' }, true), []);
   assert.deepEqual(sizeCheckUnchained({ lint: 'eslint .' }, false), [], 'no size check to chain');
+  assert.match(repeatsCheckUnchained({ lint: 'eslint .', repeats: 'node scripts/check-repeated-values.mjs' })[0], /does not run the repeated-values check/);
+  assert.deepEqual(repeatsCheckUnchained({ lint: 'eslint . && node scripts/check-repeated-values.mjs' }, true), []);
+  assert.deepEqual(repeatsCheckUnchained({ lint: 'eslint . && node scripts/check-code-size.mjs' }, false), [], 'no repeated-values check to chain');
   const mods = { 'src/chartModel.ts': 'export const f = () => 1;', 'src/userModel.ts': 'export function g() {}', 'src/chartModel.test.ts': '', 'src/models/dbModel.js': 'module.exports = () => 1;', 'src/typesModel.ts': 'export type A = string;' };
   assert.deepEqual(untestedRoleModules(Object.keys(mods), (f) => mods[f]), ['src/userModel.ts']);
   const store = { 'src/store/slices/uiSlice.ts': '', 'src/store/useStore.ts': "import { ui } from './slices/uiSlice';", 'src/components/A.tsx': "import { ui } from '../store/slices/uiSlice';\nimport { useStore } from '../store/useStore';" };

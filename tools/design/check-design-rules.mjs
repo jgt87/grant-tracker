@@ -419,8 +419,9 @@ const lintScan = (phone, coarse, ignore) => `(() => { ${visible}
 // list row may centre an avatar on purpose. Returns { fail, judge } like the lint.
 // table-text: all plain text in a table's body cells has one size; a boxed mark (its own edge or
 // fill: a tag, a badge) and a control may differ. The kit's trend mark kept its 12px in a 14px table,
-// and no check saw the change column (finance tracker, 2 Dec 2026; docs/19 §5). One finding per
-// table: the first odd run and how many there are. Returns { fail, judge } like the lint.
+// and no check saw the change column (finance tracker, 2 Dec 2026; docs/19 §5). A message row (one
+// cell across every column) is left out. One finding per table: the first odd run and how many
+// there are. Returns { fail, judge } like the lint.
 const tableTextScan = (ignore) => `(() => { ${visible}
   const ignore = ${JSON.stringify(ignore)}; const out = { fail: [], judge: [] };
   const px = (v) => parseFloat(v) || 0;
@@ -432,6 +433,8 @@ const tableTextScan = (ignore) => `(() => { ${visible}
     const runs = [];
     for (const c of t.querySelectorAll('td, [role=cell], [role=gridcell]')) {
       if (c.closest(TABLE) !== t || !seen(c)) continue;
+      // A row of one cell across every column is a message (empty or error state), not data (7 Dec 2026).
+      if (c.colSpan > 1 && c.parentElement && c.parentElement.cells && c.parentElement.cells.length === 1) continue;
       const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
       for (let n = w.nextNode(); n; n = w.nextNode()) {
         const p = n.parentElement;

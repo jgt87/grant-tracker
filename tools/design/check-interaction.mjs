@@ -168,7 +168,8 @@ const moved = (a, b) => ['x', 'y', 'w', 'h'].some((k) => Math.abs(a[k] - b[k]) >
 // ---------- menus ----------
 
 const MENU_STATE = `(() => { const p = __ic.popup(); if (!p) return null; __ic.mark(p, 'popup');
-  const rows = [...p.querySelectorAll('[role^=menuitem], [role=option]')].filter(__ic.seen).map((e) => Math.round(e.getBoundingClientRect().height));
+  // Layout height (offsetHeight), not the drawn box: a menu that opens with a scale reads short mid-animation (7 Dec 2026).
+  const rows = [...p.querySelectorAll('[role^=menuitem], [role=option]')].filter(__ic.seen).map((e) => Math.round(e.offsetHeight ?? e.getBoundingClientRect().height));
   return { ...__ic.box(p), rows, vw: innerWidth, vh: innerHeight }; })()`;
 const CLOSERS = [
   ['menu', 'Esc', (c) => press(c, 'Escape')],

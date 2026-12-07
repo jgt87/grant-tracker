@@ -809,10 +809,15 @@ const cleansUp = (f) => has(f, /removeEventListener\(\s*['"]pointermove['"]/) &&
  *  an app were flagged while the components that use them wired both, 25 Nov 2026). */
 function withUsers(P, f) {
   const out = [f];
+  const seen = new Set(out);
   for (let i = 0; i < out.length; i++) {
     const base = out[i].file.split(/[\\/]/).pop().replace(/\.\w+$/, '');
     const imported = new RegExp(`from\\s*['"][^'"\\n]*/${esc(base)}(?:\\.\\w+)?['"]`);
-    for (const g of P.script) if (!out.includes(g) && imported.test(g.clean)) out.push(g);
+    for (const g of P.script) {
+      if (seen.has(g) || !imported.test(g.clean)) continue;
+      seen.add(g);
+      out.push(g);
+    }
   }
   return out;
 }
